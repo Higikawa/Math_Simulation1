@@ -5,53 +5,45 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Vectors &amp; Transformations — Geometric Linear Algebra</title>
 
-  <!-- KaTeX for crisp LaTeX math rendering (fails gracefully if offline) -->
+  <!-- KaTeX for crisp LaTeX math rendering -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
           onload="renderMath()"></script>
 
   <style>
-    /* =========================================================
-       THEME & DESIGN TOKENS
-    ========================================================= */
     :root {
-      --bg-app: #0b101d;
-      --bg-surface: #121a2b;
-      --bg-elevated: #19243b;
-      --bg-canvas: #070b14;
-      --border: #24324d;
-      --border-strong: #344970;
+      --bg-app: #090e1a;
+      --bg-surface: #11192b;
+      --bg-elevated: #172238;
+      --bg-canvas: #060a13;
+      --border: #233352;
+      --border-strong: #37507e;
 
-      --text-primary: #e8eefc;
-      --text-secondary: #9fb0d0;
-      --text-muted: #6c7ea1;
+      --text-primary: #eef3ff;
+      --text-secondary: #a8b9d8;
+      --text-muted: #7689ae;
 
-      /* Mathematical Accent Colors */
-      --accent-blue: #38bdf8;   /* Primary UI & Basis e1 */
-      --accent-green: #34d399;  /* Basis e2 & Positive Det */
-      --accent-amber: #fbbf24;  /* Test Vector v */
-      --accent-rose: #f43f5e;   /* Warnings, Invalid Subspace, Negative Det */
-      --accent-purple: #a78bfa; /* Transformations & Subspaces */
+      --accent-blue: #38bdf8;
+      --accent-green: #34d399;
+      --accent-amber: #fbbf24;
+      --accent-rose: #f43f5e;
+      --accent-purple: #a78bfa;
 
       --radius: 10px;
-      --nav-height: 62px;
+      --nav-height: 56px;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
-      height: 100%;
+      min-height: 100%;
       background: var(--bg-app);
       color: var(--text-primary);
       font-family: var(--font-sans);
-      line-height: 1.55;
+      line-height: 1.5;
       overflow-x: hidden;
     }
 
@@ -59,540 +51,498 @@
        TOP MENU BAR
     ========================================================= */
     .top-nav {
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 200;
       height: var(--nav-height);
-      background: rgba(11, 16, 29, 0.92);
-      backdrop-filter: blur(10px);
+      background: rgba(9, 14, 26, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 24px;
-      gap: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 18px; gap: 12px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      white-space: nowrap;
-    }
-
+    .brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
     .brand-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 30px; height: 30px; border-radius: 8px;
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      color: #070b14;
+      display: grid; place-items: center;
+      font-weight: 800; font-size: 0.9rem; color: #060a13;
     }
+    .brand-title { font-weight: 700; font-size: 0.98rem; }
+    .brand-sub { font-size: 0.7rem; color: var(--text-muted); display: block; margin-top: -2px; }
 
-    .brand-title {
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.2px;
-    }
-
-    .brand-sub {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      display: block;
-      margin-top: -2px;
-    }
-
-    .nav-tabs {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      overflow-x: auto;
-    }
-
+    .nav-tabs { display: flex; align-items: center; gap: 5px; overflow-x: auto; }
     .nav-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-secondary);
-      padding: 8px 14px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.16s ease;
-      white-space: nowrap;
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      background: transparent; border: 1px solid transparent;
+      color: var(--text-secondary); padding: 7px 12px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s ease; white-space: nowrap;
+      display: flex; align-items: center; gap: 6px;
     }
-
     .nav-tab .step-num {
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      padding: 1px 6px;
-      border-radius: 99px;
-      background: var(--bg-elevated);
-      color: var(--text-muted);
+      font-family: var(--font-mono); font-size: 0.7rem;
+      padding: 1px 6px; border-radius: 99px;
+      background: var(--bg-elevated); color: var(--text-muted);
     }
-
-    .nav-tab:hover {
-      color: var(--text-primary);
-      background: var(--bg-surface);
-    }
-
+    .nav-tab:hover { color: var(--text-primary); background: var(--bg-surface); }
     .nav-tab.active {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
       color: var(--accent-blue);
     }
+    .nav-tab.active .step-num { background: var(--accent-blue); color: #060a13; font-weight: 700; }
 
-    .nav-tab.active .step-num {
-      background: var(--accent-blue);
-      color: #070b14;
-      font-weight: 700;
+    .btn-fullscreen {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(167, 139, 250, 0.18));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--text-primary);
+      padding: 6px 12px; border-radius: 8px;
+      font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      white-space: nowrap; transition: all 0.15s ease;
+    }
+    .btn-fullscreen:hover {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.22);
     }
 
     /* =========================================================
-       MAIN TAB CONTAINER & SPLIT WORKSPACE
+       MAIN CONTAINER & HIGHLIGHTED SUB-BAR
     ========================================================= */
     main {
-      min-height: calc(100vh - var(--nav-height));
-      padding: 20px 24px 32px;
-      max-width: 1520px;
-      margin: 0 auto;
+      width: 100%;
+      padding: 12px 18px 28px;
     }
 
-    .tab-view {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
+    .tab-view { display: none; animation: fadeIn 0.18s ease; }
+    .tab-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-    .tab-view.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Dimension Sub-Bar (R, R², R³, R⁴/R⁵) */
     .sub-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 16px;
-      padding: 10px 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+      padding: 9px 14px;
+      background: linear-gradient(90deg, rgba(23, 34, 56, 0.98), rgba(17, 25, 43, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-left: 4px solid var(--accent-blue);
       border-radius: var(--radius);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
     }
 
-    .sub-bar-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .sub-bar-left, .sub-bar-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sub-bar-divider { width: 1px; height: 22px; background: var(--border-strong); margin: 0 2px; }
 
     .sub-bar-label {
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: var(--text-muted);
-      font-weight: 600;
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.85px;
+      color: #dbeafe; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.25);
     }
 
-    .dim-pills {
-      display: flex;
-      gap: 6px;
+    .dim-pills, .mode-pills {
+      display: flex; gap: 6px; flex-wrap: wrap;
+      background: rgba(6, 10, 19, 0.6);
+      padding: 3px; border-radius: 99px;
+      border: 1px solid var(--border-strong);
     }
+    .mode-pills { border-radius: 9px; }
 
-    .dim-pill {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 5px 13px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
+    .dim-pill, .mode-pill {
+      background: transparent; border: 1px solid transparent;
+      color: #c7d6f0; padding: 4px 13px; border-radius: 99px;
+      font-size: 0.86rem; font-weight: 600; cursor: pointer;
       transition: all 0.15s ease;
     }
+    .mode-pill { border-radius: 7px; padding: 5px 13px; }
 
-    .dim-pill:hover {
-      border-color: var(--border-strong);
-      color: var(--text-primary);
+    .dim-pill:hover, .mode-pill:hover {
+      background: rgba(56, 189, 248, 0.14);
+      color: #ffffff;
     }
 
     .dim-pill.active {
-      background: var(--accent-blue);
-      border-color: var(--accent-blue);
-      color: #070b14;
+      background: linear-gradient(135deg, #38bdf8, #60a5fa);
+      color: #060a13;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.42);
     }
 
-    .phase-tag {
-      font-family: var(--font-mono);
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      padding: 4px 10px;
-      border-radius: 6px;
+    .mode-pill.active {
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.34), rgba(56, 189, 248, 0.26));
+      border-color: var(--accent-purple);
+      color: #ffffff;
+      box-shadow: 0 0 10px rgba(167, 139, 250, 0.32);
     }
 
-    /* Standard 2-Column Split Workspace */
-    .workspace {
+    /* =========================================================
+       SINGLE-SCREEN INTERACTIVE COCKPIT (ZERO SCROLL TO USE)
+    ========================================================= */
+    .cockpit {
       display: grid;
-      grid-template-columns: 390px 1fr;
-      gap: 18px;
+      grid-template-columns: 375px 1fr;
+      gap: 14px;
       align-items: stretch;
-      min-height: calc(100vh - var(--nav-height) - 125px);
+      min-height: calc(100vh - 142px);
+    }
+
+    .cockpit.spaces-layout {
+      grid-template-columns: 420px 1fr;
+      min-height: calc(100vh - 188px);
     }
 
     .panel {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+      padding: 14px 16px;
+      display: flex; flex-direction: column; gap: 10px;
     }
 
-    .panel-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--text-primary);
+    .cockpit-controls {
+      max-height: calc(100vh - 142px);
+      overflow-y: auto;
     }
 
-    .theory-card {
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
+    .panel-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); }
+
+    .stage-column {
+      display: flex; flex-direction: column; gap: 10px;
+      min-height: 0;
     }
 
-    .theory-card h4 {
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--accent-blue);
-      margin-bottom: 6px;
-    }
-
-    .theory-card p, .theory-card li {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    .theory-card ul {
-      padding-left: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .callout {
-      background: rgba(167, 139, 250, 0.1);
-      border: 1px solid rgba(167, 139, 250, 0.35);
-      border-radius: 8px;
-      padding: 11px 13px;
-      font-size: 0.86rem;
-      color: #d8cbff;
-    }
-
-    .callout.warn {
-      background: rgba(244, 63, 94, 0.1);
-      border-color: rgba(244, 63, 94, 0.4);
-      color: #fda4af;
-    }
-
-    .control-group {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    .control-group label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .chip-btn {
-      background: var(--bg-app);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      padding: 6px 10px;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-
-    .chip-btn.active, .chip-btn:hover {
-      border-color: var(--accent-blue);
-      color: var(--text-primary);
-    }
-
-    .panel-footer {
-      margin-top: auto;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .btn-primary {
-      background: var(--accent-blue);
-      color: #070b14;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 8px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-    }
-
-    .btn-primary:hover {
-      opacity: 0.92;
-      transform: translateY(-1px);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      padding: 9px 14px;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      cursor: pointer;
-    }
-
-    .btn-ghost:hover {
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    /* Canvas Stage */
     .canvas-stage {
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      min-height: 480px;
+      padding: 12px;
+      display: flex; flex-direction: column; gap: 8px;
+      flex: 1;
+      min-height: 0;
     }
 
     .stage-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.84rem;
-      color: var(--text-secondary);
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; font-size: 0.82rem; color: var(--text-secondary);
     }
 
     .stage-badge {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--accent-blue);
+      font-family: var(--font-mono); font-size: 0.76rem;
+      padding: 3px 9px; border-radius: 6px;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong);
+      color: var(--accent-blue); font-weight: 600;
     }
 
     .canvas-wrap {
       position: relative;
       flex: 1;
-      min-height: 420px;
+      min-height: 350px;
       background: var(--bg-canvas);
       border: 1px solid var(--border);
       border-radius: 8px;
       overflow: hidden;
     }
 
-    .canvas-wrap canvas {
-      display: block;
-      width: 100%;
-      height: 100%;
+    .canvas-wrap.spaces-wrap { min-height: 410px; }
+    .canvas-wrap.dual-wrap { min-height: 340px; }
+    .canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    .grabbable { cursor: grab; }
+    .grabbable:active { cursor: grabbing; }
+
+    /* Floating Zoom & View Controls on Every Graph */
+    .zoom-hud {
+      position: absolute; top: 10px; right: 10px; z-index: 25;
+      display: flex; align-items: center; gap: 4px;
+      background: rgba(9, 14, 26, 0.86);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-strong);
+      padding: 3px 5px; border-radius: 8px;
     }
 
-    /* Algebraic Fallback Overlay for R4 / R5 */
-    .algebraic-view {
+    .zoom-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      color: var(--text-primary); width: 26px; height: 24px;
+      border-radius: 5px; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; display: grid; place-items: center;
+      transition: all 0.12s ease;
+    }
+    .zoom-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+    .zoom-pct {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      color: var(--text-secondary); padding: 0 5px; min-width: 40px; text-align: center;
+    }
+
+    /* Docked Live Equation / Status Strip (Inside Same Viewport!) */
+    .live-dock {
+      background: rgba(17, 25, 43, 0.96);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+
+    .live-dock-head {
+      display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 8px; font-size: 0.88rem; font-weight: 700; color: var(--accent-blue);
+    }
+
+    .live-dock-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+
+    .dock-mini-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 7px; padding: 8px 11px; font-size: 0.82rem; color: var(--text-secondary);
+    }
+    .dock-mini-card h4 {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--text-primary); margin-bottom: 4px;
+    }
+    .dock-mini-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+
+    /* =========================================================
+       THEORY CARDS, CONTROLS & INPUTS
+    ========================================================= */
+    .theory-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 13px;
+    }
+    .theory-card h4 {
+      font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px;
+      color: var(--accent-blue); margin-bottom: 5px;
+    }
+    .theory-card .sub-head {
+      font-size: 0.81rem; font-weight: 700; color: var(--text-primary);
+      margin-top: 7px; margin-bottom: 3px;
+    }
+    .theory-card .sub-head:first-of-type { margin-top: 2px; }
+    .theory-card p, .theory-card li { font-size: 0.84rem; color: var(--text-secondary); }
+    .theory-card ul { padding-left: 17px; display: flex; flex-direction: column; gap: 3px; }
+    .theory-conclusion {
+      margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--border-strong);
+      font-size: 0.82rem !important; color: var(--text-primary) !important; font-weight: 500;
+    }
+
+    .callout {
+      background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px; padding: 10px 12px; font-size: 0.83rem; color: #cfefff;
+    }
+    .callout.purple {
+      background: rgba(167, 139, 250, 0.1); border-color: rgba(167, 139, 250, 0.38); color: #e2d9ff;
+    }
+    .callout.warn {
+      background: rgba(244, 63, 94, 0.1); border-color: rgba(244, 63, 94, 0.42); color: #fda4af;
+    }
+
+    .control-group {
+      display: flex; flex-direction: column; gap: 6px;
+      padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .control-group:first-of-type { border-top: none; padding-top: 0; }
+    .control-group label {
+      font-size: 0.78rem; font-weight: 600; color: #cbd8f0;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .slider-row {
+      display: grid; grid-template-columns: 76px 1fr 44px;
+      align-items: center; gap: 7px; font-size: 0.81rem;
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--accent-blue); cursor: pointer; }
+    .slider-val { font-family: var(--font-mono); text-align: right; color: var(--accent-amber); font-size: 0.79rem; }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip-btn {
+      background: var(--bg-app); border: 1px solid var(--border-strong);
+      color: var(--text-secondary); padding: 5px 9px; border-radius: 6px;
+      font-size: 0.78rem; cursor: pointer; transition: all 0.14s ease;
+    }
+    .chip-btn:hover { border-color: var(--accent-blue); color: var(--text-primary); }
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18); border-color: var(--accent-blue);
+      color: #ffffff; font-weight: 600;
+    }
+    .chip-btn.danger.active {
+      background: rgba(244, 63, 94, 0.18); border-color: var(--accent-rose); color: #fecdd3;
+    }
+
+    .num-input {
+      width: 100%; background: var(--bg-app); border: 1px solid var(--border-strong);
+      color: var(--text-primary); font-family: var(--font-mono);
+      font-size: 0.85rem; text-align: center; padding: 4px 5px; border-radius: 5px;
+    }
+    .num-input:focus { outline: none; border-color: var(--accent-blue); }
+
+    .vec-input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .vec-input-card {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 7px; padding: 7px 9px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .vec-input-card .vec-head { font-size: 0.76rem; font-weight: 700; display: flex; justify-content: space-between; }
+
+    .col-bracket {
+      display: flex; flex-direction: column; gap: 4px; padding: 5px 7px;
+      border-left: 2px solid var(--text-secondary); border-right: 2px solid var(--text-secondary);
+      border-radius: 5px; background: rgba(6, 10, 19, 0.55);
+    }
+
+    .matrix-bracket-grid {
+      display: grid; gap: 5px; padding: 8px;
+      border-left: 2px solid var(--text-secondary); border-right: 2px solid var(--text-secondary);
+      border-radius: 6px; background: var(--bg-app);
+    }
+    .matrix-bracket-grid.cols-2 { grid-template-columns: repeat(2, 1fr); max-width: 195px; }
+    .matrix-bracket-grid.cols-3 { grid-template-columns: repeat(3, 1fr); max-width: 245px; }
+    .col-e1 { border-bottom: 2px solid var(--accent-blue) !important; }
+    .col-e2 { border-bottom: 2px solid var(--accent-green) !important; }
+    .col-e3 { border-bottom: 2px solid var(--accent-purple) !important; }
+
+    .scalar-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 7px; }
+    .scalar-box {
+      background: var(--bg-elevated); border: 1px solid var(--border);
+      border-radius: 6px; padding: 6px 8px; display: flex; flex-direction: column; gap: 3px;
+    }
+
+    .math-display-box {
+      background: var(--bg-app); border: 1px solid var(--border-strong);
+      border-radius: 7px; padding: 7px 12px; font-size: 0.88rem;
+      color: var(--text-primary); overflow-x: auto;
+    }
+
+    .status-pill {
+      font-family: var(--font-mono); font-size: 0.72rem;
+      padding: 2px 9px; border-radius: 99px; font-weight: 700;
+    }
+    .status-pill.pass { background: rgba(52, 211, 153, 0.16); color: var(--accent-green); border: 1px solid rgba(52, 211, 153, 0.45); }
+    .status-pill.fail { background: rgba(244, 63, 94, 0.16); color: var(--accent-rose); border: 1px solid rgba(244, 63, 94, 0.45); }
+    .status-pill.info { background: rgba(56, 189, 248, 0.15); color: var(--accent-blue); border: 1px solid rgba(56, 189, 248, 0.4); }
+
+    .det-box {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 11px; border-radius: 8px;
+      background: rgba(52, 211, 153, 0.1); border: 1px solid rgba(52, 211, 153, 0.38);
+      font-family: var(--font-mono); font-size: 0.85rem;
+    }
+    .det-box.neg { background: rgba(244, 63, 94, 0.12); border-color: rgba(244, 63, 94, 0.45); color: #fecdd3; }
+    .det-box.zero { background: rgba(251, 191, 36, 0.12); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
+
+    /* =========================================================
+       MULTI-GRAPH GRID FOR R⁴ (4) AND R⁵ (10) — FIXED LAYOUT
+    ========================================================= */
+    .multi-3d-grid {
       display: none;
-      position: absolute;
-      inset: 0;
+      width: 100%; height: 100%;
+      overflow-y: auto;
+      padding: 10px; gap: 10px;
       background: var(--bg-canvas);
-      padding: 28px;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
+      grid-template-columns: repeat(2, minmax(220px, 1fr));
+      align-content: start;
+    }
+    .multi-3d-grid.visible { display: grid; }
+    .multi-3d-grid.cols-3 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+    .slice-card {
+      background: #0b1120; border: 1px solid var(--border);
+      border-radius: 8px; display: flex; flex-direction: column; overflow: hidden;
+    }
+    .slice-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 10px; background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-secondary);
+    }
+    .slice-axes-tag { color: var(--accent-blue); font-weight: 700; }
+    .slice-canvas-box { position: relative; width: 100%; height: 215px; }
+    .slice-canvas-box canvas { display: block; width: 100%; height: 100%; }
+
+    /* =========================================================
+       BELOW-COCKPIT THEORY REFERENCE & SYNTHESIS SECTIONS
+    ========================================================= */
+    .reference-section {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
       gap: 14px;
     }
 
-    .algebraic-view.visible {
-      display: flex;
+    .synthesis-section {
+      margin-top: 16px;
+      background: linear-gradient(135deg, rgba(167, 139, 250, 0.08), rgba(56, 189, 248, 0.07));
+      border: 1px solid rgba(167, 139, 250, 0.35);
+      border-radius: 12px; padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .synthesis-section h3 { font-size: 1.04rem; color: #e9d5ff; }
+    .synthesis-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+    .synth-card {
+      background: rgba(17, 25, 43, 0.88); border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px 14px; font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .synth-card h4 { font-size: 0.8rem; color: var(--accent-blue); margin-bottom: 5px; }
+    .theorem-banner {
+      background: rgba(52, 211, 153, 0.12); border: 1px solid rgba(52, 211, 153, 0.42);
+      border-radius: 8px; padding: 12px 15px; font-size: 0.88rem; color: #d1fae5;
     }
 
     /* =========================================================
-       HOME TAB LAYOUT
+       BOTTOM PAGE NAVIGATION FOOTER (ALWAYS AT THE VERY END)
     ========================================================= */
-    .home-hero {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.1), rgba(167, 139, 250, 0.08));
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 34px 36px;
-      margin-bottom: 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 28px;
-      flex-wrap: wrap;
-    }
-
-    .home-hero h1 {
-      font-size: 2rem;
-      line-height: 1.2;
-      margin-bottom: 10px;
-    }
-
-    .home-hero p {
-      color: var(--text-secondary);
-      max-width: 680px;
-      font-size: 1rem;
-    }
-
-    .roadmap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 16px;
-    }
-
-    .roadmap-card {
+    .page-nav-footer {
+      margin-top: 18px;
+      padding: 14px 18px;
       background: var(--bg-surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px;
-      cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #60a5fa);
+      color: #060a13; border: none; padding: 9px 18px; border-radius: 8px;
+      font-weight: 700; font-size: 0.88rem; cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35); }
+
+    .btn-ghost {
+      background: transparent; color: var(--text-secondary);
+      border: 1px solid var(--border-strong); padding: 8px 14px; border-radius: 8px;
+      font-weight: 600; font-size: 0.85rem; cursor: pointer;
+    }
+    .btn-ghost:hover { color: var(--text-primary); border-color: var(--accent-blue); }
+
+    /* Dual Canvas Layout */
+    .dual-canvas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+    .dual-slot { display: flex; flex-direction: column; gap: 5px; min-height: 0; }
+    .slot-label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); display: flex; justify-content: space-between; }
+
+    /* Home Tab */
+    .home-hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.11), rgba(167, 139, 250, 0.09));
+      border: 1px solid var(--border); border-radius: 14px;
+      padding: 30px 34px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    }
+    .home-hero h1 { font-size: 1.95rem; line-height: 1.2; margin-bottom: 10px; }
+    .home-hero p { color: var(--text-secondary); max-width: 720px; font-size: 0.98rem; }
+    .roadmap-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .roadmap-card {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; cursor: pointer;
       transition: border-color 0.16s ease, transform 0.16s ease;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      display: flex; flex-direction: column; gap: 7px;
     }
+    .roadmap-card:hover { border-color: var(--accent-blue); transform: translateY(-2px); }
+    .roadmap-step { font-family: var(--font-mono); font-size: 0.74rem; color: var(--accent-blue); text-transform: uppercase; letter-spacing: 0.8px; }
+    .roadmap-card h3 { font-size: 1.03rem; }
+    .roadmap-card p { font-size: 0.86rem; color: var(--text-secondary); }
 
-    .roadmap-card:hover {
-      border-color: var(--accent-blue);
-      transform: translateY(-2px);
-    }
-
-    .roadmap-step {
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--accent-blue);
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-
-    .roadmap-card h3 {
-      font-size: 1.05rem;
-    }
-
-    .roadmap-card p {
-      font-size: 0.88rem;
-      color: var(--text-secondary);
-    }
-
-    /* =========================================================
-       TRANSFORMATIONS DUAL-CANVAS LAYOUT
-    ========================================================= */
-    .dual-canvas-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      flex: 1;
-      min-height: 420px;
-    }
-
-    .dual-slot {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .slot-label {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-secondary);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .matrix-grid-2x2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      max-width: 190px;
-      padding: 10px;
-      border-left: 2px solid var(--text-secondary);
-      border-right: 2px solid var(--text-secondary);
-      border-radius: 6px;
-      background: var(--bg-app);
-    }
-
-    .matrix-grid-2x2 input {
-      width: 100%;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      color: var(--text-primary);
-      font-family: var(--font-mono);
-      font-size: 0.95rem;
-      text-align: center;
-      padding: 6px;
-      border-radius: 5px;
-    }
-
-    .col-e1 { border-bottom: 2px solid var(--accent-blue) !important; }
-    .col-e2 { border-bottom: 2px solid var(--accent-green) !important; }
-
-    .det-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(52, 211, 153, 0.1);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      font-family: var(--font-mono);
-      font-size: 0.9rem;
-    }
-
-    /* Responsive Fallback */
-    @media (max-width: 1020px) {
-      .workspace { grid-template-columns: 1fr; }
-      .dual-canvas-grid { grid-template-columns: 1fr; }
-      .top-nav { padding: 0 14px; }
+    @media (max-width: 1080px) {
+      .cockpit, .cockpit.spaces-layout { grid-template-columns: 1fr; min-height: auto; }
+      .cockpit-controls { max-height: none; }
+      .live-dock-grid, .dual-canvas-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -611,22 +561,14 @@
     </div>
 
     <nav class="nav-tabs" aria-label="Main Modules">
-      <button class="nav-tab active" data-tab="home">
-        <span class="step-num">0</span> Home
-      </button>
-      <button class="nav-tab" data-tab="spaces">
-        <span class="step-num">1</span> Vector Spaces
-      </button>
-      <button class="nav-tab" data-tab="bases">
-        <span class="step-num">2</span> Subspaces &amp; Bases
-      </button>
-      <button class="nav-tab" data-tab="matrices">
-        <span class="step-num">3</span> Matrices
-      </button>
-      <button class="nav-tab" data-tab="transforms">
-        <span class="step-num">4</span> Transformations
-      </button>
+      <button class="nav-tab active" data-tab="home"><span class="step-num">0</span> Home</button>
+      <button class="nav-tab" data-tab="spaces"><span class="step-num">1</span> Vector Spaces</button>
+      <button class="nav-tab" data-tab="bases"><span class="step-num">2</span> Subspaces, Span &amp; Basis</button>
+      <button class="nav-tab" data-tab="matrices"><span class="step-num">3</span> Matrices</button>
+      <button class="nav-tab" data-tab="transforms"><span class="step-num">4</span> Transformations</button>
     </nav>
+
+    <button class="btn-fullscreen" id="btn-fullscreen" title="Toggle Fullscreen (F)">&#x26F6; Fullscreen</button>
   </header>
 
   <main>
@@ -640,11 +582,8 @@
           <h1>See Linear Algebra Geometrically</h1>
           <p>
             Before manipulating rows of numbers, we build the arena they live in:
-            start with a bare vector space, choose a basis to measure coordinates,
-            pack vectors into matrices, and watch linear transformations warp space itself.
-          </p>
-          <p style="margin-top: 10px; font-size: 0.86rem; color: var(--text-muted);">
-            [Placeholder — replace with your exact project goals &amp; motivation text]
+            start with a vector space as our ground, study subspaces, span, and basis inside it,
+            represent vectors as column matrices to perform algebraic operations, and watch linear transformations warp space itself.
           </p>
         </div>
         <div>
@@ -656,26 +595,28 @@
         <div class="roadmap-card" data-go="spaces">
           <span class="roadmap-step">Module 1</span>
           <h3>Vector Spaces</h3>
-          <p>Define what a vector space is, why the axioms exist, and inspect closure on $\mathbb{R}$, $\mathbb{R}^2$, and $\mathbb{R}^3$.</p>
+          <p>Define what a vector space is, why we need it, the Abelian group + scaling axioms, and visualize $\mathbb{R}$ through $\mathbb{R}^5$ via $\binom{n}{3}$ graphs.</p>
         </div>
-
         <div class="roadmap-card" data-go="bases">
           <span class="roadmap-step">Module 2</span>
-          <h3>Subspaces &amp; Bases</h3>
-          <p>Isolate self-contained subspaces, choose custom bases, and see coordinates shift while the physical vector stays fixed.</p>
+          <h3>Subspaces, Span &amp; Basis</h3>
+          <p>Explore subspaces of $\mathbb{R}^2$ and $\mathbb{R}^3$, visualize linear combinations and spanning sets, and see why a basis is a maximal linearly independent set.</p>
         </div>
-
         <div class="roadmap-card" data-go="matrices">
           <span class="roadmap-step">Module 3</span>
           <h3>Matrices</h3>
-          <p>Encode vectors as column matrices and connect matrix addition, subtraction, and scaling directly to geometry.</p>
+          <p>Locate vectors in any basis as column matrices and perform addition, subtraction, scaling, and linear combinations geometrically.</p>
         </div>
-
         <div class="roadmap-card" data-go="transforms">
           <span class="roadmap-step">Module 4</span>
           <h3>Transformations &amp; $\det(A)$</h3>
-          <p>Compare domain and codomain side-by-side, watch basis vectors move, and track how area scales with $\det(A)$.</p>
+          <p>Watch grids deform under rotations, reflections, shears, and custom matrices—and derive generalized matrix multiplication from transformations.</p>
         </div>
+      </div>
+
+      <div class="page-nav-footer">
+        <span style="font-size:0.82rem; color:var(--text-muted);">Tip: Use the <strong>&#x26F6; Fullscreen</strong> button above (or press <strong>F</strong>) for an immersive full-screen workspace.</span>
+        <button class="btn-primary" data-go="spaces">Continue: Vector Spaces &rarr;</button>
       </div>
     </section>
 
@@ -685,139 +626,248 @@
     <section id="tab-spaces" class="tab-view">
       <div class="sub-bar">
         <div class="sub-bar-left">
-          <span class="sub-bar-label">Select Vector Space:</span>
+          <span class="sub-bar-label">Select Vector Space</span>
           <div class="dim-pills" data-module="spaces">
             <button class="dim-pill active" data-dim="R1">$\mathbb{R}$</button>
             <button class="dim-pill" data-dim="R2">$\mathbb{R}^2$</button>
             <button class="dim-pill" data-dim="R3">$\mathbb{R}^3$</button>
-            <button class="dim-pill" data-dim="R4">$\mathbb{R}^4 / \mathbb{R}^5$</button>
+            <button class="dim-pill" data-dim="R4">$\mathbb{R}^4$</button>
+            <button class="dim-pill" data-dim="R5">$\mathbb{R}^5$</button>
           </div>
         </div>
-        <span class="phase-tag">Phase 1 Shell • Interactive Engine in Phase 2</span>
+        <div class="sub-bar-right">
+          <button class="chip-btn" id="btn-reshuffle-spaces" style="display: none;">&#x21C4; Reshuffle $\binom{n}{3}$ Order</button>
+          <span class="stage-badge" id="badge-spaces">V = ℝ (1D Line)</span>
+        </div>
       </div>
 
-      <div class="workspace">
+      <div class="cockpit spaces-layout">
         <aside class="panel">
           <h2 class="panel-title">1. Vector Spaces</h2>
 
           <div class="theory-card">
             <h4>What is a Vector Space?</h4>
-            <p>A set $V$ of objects (vectors) equipped with vector addition and scalar multiplication that stays closed inside $V$.</p>
+            <p>
+              A set $V$ equipped with <strong>vector addition</strong> and <strong>scalar multiplication</strong>
+              that is closed under $V$ (for all $\vec{u}, \vec{v} \in V$ and scalars $c$, both $\vec{u}+\vec{v} \in V$ and $c\vec{v} \in V$).
+            </p>
           </div>
 
           <div class="theory-card">
-            <h4>Why did we define it?</h4>
-            <p>To build a single geometric &amp; algebraic playground where arrows, tuples, and functions obey the exact same structural rules.</p>
+            <h4>Why do we need it?</h4>
+            <p>
+              To establish a platform where we can perform algebraic operations and transform objects into other things that we want to.
+            </p>
           </div>
 
-          <div class="theory-card">
+          <div class="theory-card" style="flex:1;">
             <h4>Conditions to Follow</h4>
+
+            <div class="sub-head">1. Abelian Group under Addition $(V, +)$</div>
             <ul>
-              <li>Contains a zero vector $\vec{0} \in V$.</li>
-              <li>Closed under addition ($\vec{u} + \vec{v} \in V$) and scaling ($c\vec{v} \in V$).</li>
-              <li>Associativity, commutativity, inverses, and distributivity hold.</li>
+              <li><strong>Neutral element:</strong> There exists $\vec{0} \in V$ such that $\vec{v} + \vec{0} = \vec{v}$.</li>
+              <li><strong>Inverse element:</strong> For every $\vec{v} \in V$, there exists $-\vec{v} \in V$ such that $\vec{v} + (-\vec{v}) = \vec{0}$.</li>
+              <li><strong>Associativity:</strong> $(\vec{u} + \vec{v}) + \vec{w} = \vec{u} + (\vec{v} + \vec{w})$.</li>
+              <li><strong>Commutativity:</strong> $\vec{u} + \vec{v} = \vec{v} + \vec{u}$.</li>
             </ul>
-          </div>
 
-          <div class="callout">
-            <strong>Why we can't transform yet:</strong> Right now we only have the bare space—no coordinate grid or ruler. Next, we define subspaces and choose a basis.
-          </div>
+            <div class="sub-head">2. Scalar Multiplication (Scaling) Conditions</div>
+            <ul>
+              <li><strong>Scaling associativity:</strong> $a(b\vec{v}) = (ab)\vec{v}$.</li>
+              <li><strong>Scalar identity:</strong> $1 \cdot \vec{v} = \vec{v}$.</li>
+              <li><strong>Distributivity over vectors:</strong> $a(\vec{u} + \vec{v}) = a\vec{u} + a\vec{v}$.</li>
+              <li><strong>Distributivity over scalars:</strong> $(a + b)\vec{v} = a\vec{v} + b\vec{v}$.</li>
+            </ul>
 
-          <div class="panel-footer">
-            <button class="btn-ghost" data-go="home">&larr; Home</button>
-            <button class="btn-primary" data-go="bases">Go into Simulation: Bases &rarr;</button>
+            <p class="theory-conclusion">
+              Both the Abelian group conditions and the scaling conditions together form a <strong>vector space</strong>.
+            </p>
           </div>
         </aside>
 
-        <div class="canvas-stage">
-          <div class="stage-header">
-            <span>Geometric Arena</span>
-            <span class="stage-badge" id="badge-spaces">V = ℝ (1D Line)</span>
+        <div class="stage-column">
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span id="stage-subtitle-spaces">Geometric Arena — Example Vector Space (Scroll or use + / − to Zoom)</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="hint-spaces">Mouse wheel to zoom</span>
+            </div>
+            <div class="canvas-wrap spaces-wrap" id="wrap-spaces">
+              <div class="zoom-hud" data-zoom-tab="spaces">
+                <button class="zoom-btn" data-action="out" title="Zoom Out">&minus;</button>
+                <span class="zoom-pct" id="zoom-pct-spaces">100%</span>
+                <button class="zoom-btn" data-action="in" title="Zoom In">+</button>
+                <button class="zoom-btn" data-action="reset" title="Reset Zoom &amp; Angle">&#x21BA;</button>
+              </div>
+              <canvas id="canvas-spaces"></canvas>
+              <div class="multi-3d-grid" id="multi-3d-spaces"></div>
+            </div>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="canvas-spaces"></canvas>
-            <!-- Shown when user clicks R4 / R5 -->
-            <div class="algebraic-view" id="algebraic-spaces">
-              <h3>Beyond 3D: Why Abstract Axioms Matter</h3>
-              <p style="max-width: 520px; color: var(--text-secondary);">
-                We cannot draw 4 or 5 mutually perpendicular axes on a flat screen—yet the exact same vector space axioms still govern
-                $\vec{v} = (x_1, x_2, x_3, x_4)^T \in \mathbb{R}^4$ and $\mathbb{R}^5$.
-              </p>
-              <div class="stage-badge">Algebraic Sandbox (Phase 2)</div>
+
+          <div class="live-dock-grid">
+            <div class="callout">
+              <strong>What the graphs represent:</strong> The graphs shown represent the vector spaces that we took as examples. These spaces are the <strong>base (ground)</strong> where we establish our processes and operations.
+            </div>
+            <div class="callout purple">
+              <strong>Visualizing $n$-Dimensional Spaces ($\mathbb{R}^n$):</strong> Beyond 3D, a single graph cannot show all axes at once. For any $n$-dimensional vector space, we visualize it by drawing all $\binom{n}{3}$ three-axis 3D graphs ($\mathbb{R}^4 \to 4$ graphs, $\mathbb{R}^5 \to 10$ graphs).
             </div>
           </div>
         </div>
+      </div>
+
+      <div class="page-nav-footer">
+        <button class="btn-ghost" data-go="home">&larr; Home</button>
+        <button class="btn-primary" data-go="bases">Continue: Subspaces, Span &amp; Basis &rarr;</button>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 2: SUBSPACES & BASES
+         TAB 2: VECTOR SUBSPACES, SPAN & BASIS
     ========================================================= -->
     <section id="tab-bases" class="tab-view">
       <div class="sub-bar">
         <div class="sub-bar-left">
-          <span class="sub-bar-label">Space Dimension:</span>
+          <span class="sub-bar-label">Topic</span>
+          <div class="mode-pills" id="bases-mode-pills">
+            <button class="mode-pill active" data-mode="subspace">1. Vector Subspaces</button>
+            <button class="mode-pill" data-mode="span">2. Span</button>
+            <button class="mode-pill" data-mode="basis">3. Basis</button>
+          </div>
+          <div class="sub-bar-divider"></div>
+          <span class="sub-bar-label">Space $V$</span>
           <div class="dim-pills" data-module="bases">
-            <button class="dim-pill" data-dim="R1">$\mathbb{R}$</button>
             <button class="dim-pill active" data-dim="R2">$\mathbb{R}^2$</button>
             <button class="dim-pill" data-dim="R3">$\mathbb{R}^3$</button>
           </div>
         </div>
-        <span class="phase-tag">Phase 1 Shell • Draggable Basis in Phase 2</span>
+        <div class="sub-bar-right">
+          <span class="stage-badge" id="badge-bases">1D Subspace of ℝ²</span>
+        </div>
       </div>
 
-      <div class="workspace">
-        <aside class="panel">
-          <h2 class="panel-title">2. Subspaces &amp; Bases</h2>
-
-          <div class="theory-card">
-            <h4>Subspaces</h4>
-            <p>A self-contained vector space living inside a larger space—must pass through $\vec{0}$ and stay closed under addition and scaling.</p>
-          </div>
-
-          <div class="control-group">
-            <label>Overlay Subspace Example</label>
-            <div class="btn-row">
-              <button class="chip-btn active">None</button>
-              <button class="chip-btn">Valid Line (through $\vec{0}$)</button>
-              <button class="chip-btn">Invalid Shifted Line</button>
+      <!-- INTERACTIVE COCKPIT: CONTROLS + GRAPH + LIVE STATUS ALL IN ONE VIEW -->
+      <div class="cockpit">
+        <aside class="panel cockpit-controls">
+          <!-- Mode 1 Controls -->
+          <div id="panel-mode-subspace" class="mode-panel">
+            <h2 class="panel-title">Subspace Explorer</h2>
+            <div class="control-group" style="margin-top:8px;">
+              <label id="subspace-preset-label">Choose a Subset $W \subseteq \mathbb{R}^2$ to Inspect</label>
+              <div class="btn-row" id="subspace-presets"></div>
+            </div>
+            <div class="control-group" id="subspace-scalar-control" style="margin-top:8px;">
+              <label>Test Scalar Multiplication $c \cdot \vec{u}$ Inside $W$</label>
+              <div class="slider-row">
+                <span>Scalar $c$:</span>
+                <input type="range" id="subspace-c" min="-2" max="2.5" step="0.1" value="1.5" />
+                <span class="slider-val" id="subspace-c-val">1.5</span>
+              </div>
+              <p style="font-size: 0.78rem; color: var(--text-muted);">
+                $\vec{u}$ (blue), $\vec{v}$ (green), $\vec{u}+\vec{v}$ (amber), and $c\vec{u}$ (purple) stay locked inside $W$ when $W$ is a valid subspace—or jump out when it isn't.
+              </p>
+            </div>
+            <div class="theory-card" style="margin-top:10px;">
+              <h4>Definition of a Vector Subspace</h4>
+              <p>A <strong>vector subspace</strong> $W$ of $V$ over $\mathbb{R}$ is any <strong>non-empty</strong> subset $W \subseteq V$ that:</p>
+              <ul style="margin-top:5px;">
+                <li>Contains the neutral element $\vec{0} \in W$.</li>
+                <li>Is closed under addition ($\vec{u}+\vec{v} \in W$).</li>
+                <li>Is closed under scalar multiplication ($c\vec{u} \in W$).</li>
+              </ul>
             </div>
           </div>
 
-          <div class="control-group">
-            <label>Choose Basis $\mathcal{B} = \{\vec{b}_1, \vec{b}_2\}$</label>
-            <div class="btn-row">
-              <button class="chip-btn active">Standard</button>
-              <button class="chip-btn">Scaled</button>
-              <button class="chip-btn">Sheared</button>
-              <button class="chip-btn">Custom</button>
+          <!-- Mode 2 Controls -->
+          <div id="panel-mode-span" class="mode-panel" style="display: none;">
+            <h2 class="panel-title">Span Explorer</h2>
+            <div class="control-group" style="margin-top:8px;">
+              <label id="span-preset-label">Choose a Subset $S \subseteq \mathbb{R}^2$</label>
+              <div class="btn-row" id="span-presets"></div>
+            </div>
+            <div class="control-group" style="margin-top:8px;">
+              <label>Adjust Linear Combination $\vec{w} = \sum \alpha_i \vec{v}_i$</label>
+              <div id="span-sliders" style="display:flex; flex-direction:column; gap:6px;"></div>
+              <div class="math-display-box" id="span-combo-readout" style="margin-top:4px;"></div>
+            </div>
+            <div class="theory-card" style="margin-top:10px;">
+              <h4>Span &amp; Spanning Set</h4>
+              <p>$\operatorname{span}(S) = \{\sum \alpha_i \vec{v}_i \mid \alpha_i \in \mathbb{R}\}$ with $S \subseteq \operatorname{span}(S)$.</p>
+              <p style="margin-top:5px;">$S$ is a <strong>spanning set</strong> when $\operatorname{span}(S) = V$ (covers the entire space $V$).</p>
             </div>
           </div>
 
-          <div class="theory-card">
-            <h4>Fixed Vector Representation</h4>
-            <p>Coordinates of $\vec{v}$ in the current basis will update live here in Phase 2 while the physical arrow stays pinned in space.</p>
-          </div>
-
-          <div class="callout warn" id="dep-warning" style="display: none;">
-            <strong>Linear Dependence Detected:</strong> Basis vectors lie on the same line—span has collapsed!
-          </div>
-
-          <div class="panel-footer">
-            <button class="btn-ghost" data-go="spaces">&larr; Spaces</button>
-            <button class="btn-primary" data-go="matrices">Continue: Matrices &rarr;</button>
+          <!-- Mode 3 Controls -->
+          <div id="panel-mode-basis" class="mode-panel" style="display: none;">
+            <h2 class="panel-title">Basis Explorer</h2>
+            <div class="control-group" style="margin-top:8px;">
+              <label id="basis-preset-label">Switch Basis $\mathcal{B}$ (Observe Non-Uniqueness)</label>
+              <div class="btn-row" id="basis-presets"></div>
+            </div>
+            <div class="control-group" style="margin-top:8px;">
+              <label>Fixed Vector $\vec{v}$ &amp; Unique Coordinates ($\vec{v} = \sum \alpha_i \vec{e}_i$)</label>
+              <div id="basis-target-sliders" style="display:flex; flex-direction:column; gap:6px;"></div>
+              <div class="math-display-box" id="basis-decomp-readout" style="margin-top:4px;"></div>
+            </div>
+            <div class="callout warn" id="basis-dep-warning" style="display: none; margin-top:6px;">
+              <strong>Not a Basis (Linearly Dependent):</strong> Vectors fail linear independence and cannot uniquely represent $\vec{v}$!
+            </div>
+            <div class="theory-card" style="margin-top:10px;">
+              <h4>Definition of a Basis</h4>
+              <p>A set $\mathcal{B} = \{\vec{e}_1, \dots, \vec{e}_n\} \subseteq V$ is a <strong>basis</strong> if it is <strong>linearly independent</strong> and spans $V$ (every $\vec{v} = \sum \alpha_i \vec{e}_i$ uniquely). A <strong>basis is not unique</strong>.</p>
+            </div>
           </div>
         </aside>
 
-        <div class="canvas-stage">
-          <div class="stage-header">
-            <span>Basis Grid &amp; Subspace Visualizer</span>
-            <span class="stage-badge" id="badge-bases">V = ℝ² (Standard Basis)</span>
+        <div class="stage-column">
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span id="stage-subtitle-bases">Whole 2D Plane = Vector Space ℝ² • Highlighted Region = Subset W</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="hint-bases">Scroll to zoom</span>
+            </div>
+            <div class="canvas-wrap">
+              <div class="zoom-hud" data-zoom-tab="bases">
+                <button class="zoom-btn" data-action="out" title="Zoom Out">&minus;</button>
+                <span class="zoom-pct" id="zoom-pct-bases">100%</span>
+                <button class="zoom-btn" data-action="in" title="Zoom In">+</button>
+                <button class="zoom-btn" data-action="reset" title="Reset View">&#x21BA;</button>
+              </div>
+              <canvas id="canvas-bases"></canvas>
+            </div>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="canvas-bases"></canvas>
+
+          <!-- Docked Live Condition / Equation Analysis (Always Visible with Graph!) -->
+          <div class="live-dock" id="bases-below-box"></div>
+        </div>
+      </div>
+
+      <!-- SYNTHESIS SECTION BELOW COCKPIT -->
+      <section class="synthesis-section">
+        <h3>Connecting Everything: When Does a Subset $S$ Become a Basis?</h3>
+        <p style="font-size: 0.87rem; color: var(--text-secondary);">
+          Now that we have studied <strong>Vector Subspaces</strong>, <strong>Span</strong>, and <strong>Basis</strong>, look at how spanning and linear independence pull from opposite directions:
+        </p>
+        <div class="synthesis-steps">
+          <div class="synth-card">
+            <h4>1. Too Small (Linearly Independent, Not Spanning)</h4>
+            <p>Suppose $S \subseteq V$ is linearly independent, but $\operatorname{span}(S) \subsetneq V$. Because $S$ misses part of $V$, there exists $\vec{w} \in V \setminus \operatorname{span}(S)$. Adding $\vec{w}$ preserves linear independence—so $S$ can still grow.</p>
+          </div>
+          <div class="synth-card">
+            <h4>2. Too Large (Spanning, Not Linearly Independent)</h4>
+            <p>Suppose $\operatorname{span}(S) = V$, but $S$ contains extra redundant vectors. At least one vector is a linear combination of the others, breaking unique representation. Removing redundant vectors shrinks $S$ without losing the span.</p>
+          </div>
+          <div class="synth-card">
+            <h4>3. Just Right: When $S$ Becomes a Basis</h4>
+            <p>Keep adding vectors outside the span to a linearly independent set $S$ until <strong>no more vectors from $V$ can be added</strong> without making the set linearly dependent. At that exact point, every $\vec{v} \in V$ already lies in $\operatorname{span}(S)$.</p>
           </div>
         </div>
+        <div class="theorem-banner">
+          <strong>Conclusion (Maximal Linearly Independent Set Theorem):</strong>
+          A subset $\mathcal{B} \subseteq V$ is a <strong>basis</strong> of $V$ if and only if $\mathcal{B}$ is a <strong>maximal linearly independent set</strong> in $V$ (you cannot add any vector from $V$ without losing linear independence)—and equivalently, a <strong>minimal spanning set</strong> of $V$.
+        </div>
+      </section>
+
+      <div class="page-nav-footer">
+        <button class="btn-ghost" data-go="spaces">&larr; Vector Spaces</button>
+        <button class="btn-primary" data-go="matrices">Continue: Matrices &rarr;</button>
       </div>
     </section>
 
@@ -827,134 +877,255 @@
     <section id="tab-matrices" class="tab-view">
       <div class="sub-bar">
         <div class="sub-bar-left">
-          <span class="sub-bar-label">Space Dimension:</span>
+          <span class="sub-bar-label">Space $(V, \star, \cdot)$</span>
           <div class="dim-pills" data-module="matrices">
             <button class="dim-pill active" data-dim="R2">$\mathbb{R}^2$</button>
             <button class="dim-pill" data-dim="R3">$\mathbb{R}^3$</button>
           </div>
+          <div class="sub-bar-divider"></div>
+          <span style="font-size:0.82rem; color:var(--text-secondary);">$\star =$ standard addition, $\;\cdot =$ standard scalar multiplication</span>
         </div>
-        <span class="phase-tag">Phase 1 Shell • Matrix Ops in Phase 3</span>
+        <div class="sub-bar-right">
+          <span class="stage-badge" id="badge-matrices">V = ℝ² • Standard Basis</span>
+        </div>
       </div>
 
-      <div class="workspace">
-        <aside class="panel">
-          <h2 class="panel-title">3. Matrices &amp; Operations</h2>
-
-          <div class="theory-card">
-            <h4>Column Representation</h4>
-            <p>Once a basis is chosen, each vector becomes an $n \times 1$ column matrix. Grouping vectors forms an $m \times n$ matrix.</p>
-          </div>
+      <!-- INTERACTIVE COCKPIT: CONTROLS + GRAPH + LIVE MATRIX EQUATION IN ONE SCREEN -->
+      <div class="cockpit">
+        <aside class="panel cockpit-controls">
+          <h2 class="panel-title">Matrix Operations</h2>
 
           <div class="control-group">
-            <label>Operation (Addition, Subtraction, Scaling Only)</label>
-            <div class="btn-row">
-              <button class="chip-btn active">$\vec{u} + \vec{v}$ Add</button>
-              <button class="chip-btn">$\vec{u} - \vec{v}$ Subtract</button>
-              <button class="chip-btn">$c \cdot A$ Scale</button>
+            <label>1. Choose Basis $\mathcal{B}$ of $V$</label>
+            <div class="btn-row" id="mat-basis-mode-row">
+              <button class="chip-btn active" data-bmode="standard">Standard Basis</button>
+              <button class="chip-btn" data-bmode="custom">Custom Basis (Input)</button>
+            </div>
+            <div id="mat-custom-basis-wrap" style="display:none; margin-top:4px;">
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Columns are basis vectors $\vec{e}_1, \vec{e}_2$ (and $\vec{e}_3$ in $\mathbb{R}^3$):</p>
+              <div id="mat-custom-basis-grid" class="matrix-bracket-grid cols-2"></div>
+            </div>
+            <div class="callout warn" id="mat-basis-warn" style="display:none; margin-top:4px;">
+              <strong>Invalid Basis ($\det = 0$):</strong> Basis vectors are linearly dependent.
             </div>
           </div>
 
-          <div class="theory-card">
-            <h4>Live Result</h4>
-            <p>Numerical column entries and head-to-tail geometric result will sync here in Phase 3.</p>
+          <div class="control-group">
+            <label>2. Preset Pairs or Input Coordinates $[\vec{u}]_{\mathcal{B}}, [\vec{v}]_{\mathcal{B}}$</label>
+            <div class="btn-row" id="mat-vec-presets"></div>
+            <div class="vec-input-grid" id="mat-vec-inputs"></div>
           </div>
 
-          <div class="panel-footer">
-            <button class="btn-ghost" data-go="bases">&larr; Bases</button>
-            <button class="btn-primary" data-go="transforms">Continue: Transformations &rarr;</button>
+          <div class="control-group">
+            <label>3. Operation on $(V, \star, \cdot)$</label>
+            <div class="btn-row" id="mat-op-row">
+              <button class="chip-btn active" data-op="add">Addition ($\vec{u} \star \vec{v}$)</button>
+              <button class="chip-btn" data-op="sub">Subtraction ($\vec{u} - \vec{v}$)</button>
+              <button class="chip-btn" data-op="scale">Scaling ($\alpha \cdot \vec{u}$)</button>
+              <button class="chip-btn" data-op="lincomb">Scale + Add ($\alpha_1\vec{u} \star \alpha_2\vec{v}$)</button>
+            </div>
+            <div id="mat-scalar-controls" style="display:none; margin-top:5px;"></div>
           </div>
         </aside>
 
-        <div class="canvas-stage">
-          <div class="stage-header">
-            <span>Geometric Vector &amp; Matrix Operations</span>
-            <span class="stage-badge" id="badge-matrices">Column Vectors in ℝ²</span>
+        <div class="stage-column">
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span id="stage-subtitle-matrices">Geometric Matrix Operation in (ℝ², ⋆, ·)</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="hint-matrices">Scroll to zoom</span>
+            </div>
+            <div class="canvas-wrap">
+              <div class="zoom-hud" data-zoom-tab="matrices">
+                <button class="zoom-btn" data-action="out" title="Zoom Out">&minus;</button>
+                <span class="zoom-pct" id="zoom-pct-matrices">100%</span>
+                <button class="zoom-btn" data-action="in" title="Zoom In">+</button>
+                <button class="zoom-btn" data-action="reset" title="Reset View">&#x21BA;</button>
+              </div>
+              <canvas id="canvas-matrices"></canvas>
+            </div>
           </div>
-          <div class="canvas-wrap">
-            <canvas id="canvas-matrices"></canvas>
-          </div>
+
+          <!-- Docked Live Matrix Equation Strip (Always Visible Alongside Graph!) -->
+          <div class="live-dock" id="matrices-below-box"></div>
         </div>
+      </div>
+
+      <!-- THEORY REFERENCE CARDS BELOW COCKPIT -->
+      <section class="reference-section">
+        <div class="theory-card">
+          <h4>How Do We Locate a Vector? (What is a Matrix?)</h4>
+          <p>
+            How do we pinpoint an abstract vector $\vec{v} \in V$ numerically inside a coordinate system? Once we choose a basis $\mathcal{B} = \{\vec{e}_1, \dots, \vec{e}_n\}$, every vector $\vec{v} = \sum_{i=1}^n \alpha_i \vec{e}_i$ is uniquely located by its ordered coordinates $(\alpha_1, \dots, \alpha_n)$.
+          </p>
+          <p style="margin-top: 6px;">
+            Stacking these coordinates vertically as an $n \times 1$ array gives a <strong>column vector</strong>—represented as a <strong>matrix</strong> $[\vec{v}]_{\mathcal{B}}$. More generally, a matrix is a rectangular array of scalars encoding vectors and operations in a chosen basis.
+          </p>
+        </div>
+
+        <div class="theory-card">
+          <h4>Why Our Platform Is Already Ready</h4>
+          <p>
+            When we defined a vector space $(V, \star, \cdot)$, we established both the <strong>ground (platform)</strong> and its <strong>operations</strong> ($\star$ and $\cdot$) at the very same time—so closure and all algebraic rules are already guaranteed. Once we fix a <strong>basis</strong> $\mathcal{B}$, every geometric operation inside $V$ translates directly into exact arithmetic on column matrices.
+          </p>
+        </div>
+      </section>
+
+      <div class="page-nav-footer">
+        <button class="btn-ghost" data-go="bases">&larr; Subspaces, Span &amp; Basis</button>
+        <button class="btn-primary" data-go="transforms">Continue: Transformations &rarr;</button>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 4: LINEAR TRANSFORMATIONS & DETERMINANTS
+         TAB 4: LINEAR TRANSFORMATIONS & MATRIX MULTIPLICATION
     ========================================================= -->
     <section id="tab-transforms" class="tab-view">
       <div class="sub-bar">
         <div class="sub-bar-left">
-          <span class="sub-bar-label">Transformation Space:</span>
+          <span class="sub-bar-label">Linear Map</span>
           <div class="dim-pills" data-module="transforms">
-            <button class="dim-pill active" data-dim="R2">$\mathbb{R}^2 \to \mathbb{R}^2$</button>
-            <button class="dim-pill" data-dim="R3">$\mathbb{R}^3 \to \mathbb{R}^3$</button>
+            <button class="dim-pill active" data-dim="R2">$T: \mathbb{R}^2 \to \mathbb{R}^2$</button>
+            <button class="dim-pill" data-dim="R3">$T: \mathbb{R}^3 \to \mathbb{R}^3$</button>
           </div>
         </div>
-        <span class="phase-tag">Phase 1 Shell • Dual Morph &amp; Det(A) in Phase 3</span>
+        <div class="sub-bar-right">
+          <button class="chip-btn active" id="btn-play-morph">&#9654; Play Morph</button>
+          <span class="stage-badge" id="badge-transforms">T: ℝ² → ℝ² • Rotation (45°)</span>
+        </div>
       </div>
 
-      <div class="workspace">
-        <aside class="panel">
-          <h2 class="panel-title">4. Linear Transformations</h2>
+      <!-- INTERACTIVE COCKPIT: CONTROLS + DUAL GRAPHS + LIVE T(v)=Av ALL IN ONE SCREEN -->
+      <div class="cockpit">
+        <aside class="panel cockpit-controls">
+          <h2 class="panel-title">Transformation Controls</h2>
 
-          <div class="theory-card">
-            <h4>Conditions</h4>
-            <p>$T(\vec{u}+\vec{v}) = T(\vec{u}) + T(\vec{v})$ and $T(c\vec{v}) = cT(\vec{v})$: origin stays fixed, grid lines stay parallel and evenly spaced.</p>
+          <div class="control-group">
+            <label>1. Choose Transformation Preset or Custom Matrix</label>
+            <div class="btn-row" id="tr-preset-row"></div>
           </div>
 
           <div class="control-group">
-            <label>Transformation Matrix $A = \begin{bmatrix} T(\hat{e}_1) &amp; T(\hat{e}_2) \end{bmatrix}$</label>
-            <div class="matrix-grid-2x2">
-              <input type="number" step="0.5" value="2" class="col-e1" aria-label="a11" />
-              <input type="number" step="0.5" value="1" class="col-e2" aria-label="a12" />
-              <input type="number" step="0.5" value="0" class="col-e1" aria-label="a21" />
-              <input type="number" step="0.5" value="1" class="col-e2" aria-label="a22" />
-            </div>
+            <label id="tr-matrix-label">2. Matrix $A = \begin{bmatrix} T(\hat{e}_1) &amp; T(\hat{e}_2) \end{bmatrix}$</label>
+            <div id="tr-matrix-grid" class="matrix-bracket-grid cols-2"></div>
           </div>
 
           <div class="control-group">
-            <label><span>Morph Animation $t$</span><span id="morph-val">1.00</span></label>
-            <input type="range" id="morph-slider" min="0" max="1" step="0.01" value="1" />
+            <label>3. Test Vector $\vec{v} \in V$ (or Drag Amber Tip in 2D)</label>
+            <div id="tr-vec-inputs" class="scalar-inline"></div>
           </div>
 
-          <div class="det-box">
-            <span>$\det(A)$ (Area Scale)</span>
-            <strong id="det-readout">+2.00</strong>
+          <div class="control-group">
+            <label><span>4. Morph Grid ($t = 0 \to 1$)</span><span id="morph-val" class="slider-val">1.00</span></label>
+            <input type="range" id="morph-slider" min="0" max="1" step="0.01" value="1" style="width:100%; accent-color:var(--accent-blue);" />
           </div>
 
-          <div class="panel-footer">
-            <button class="btn-ghost" data-go="matrices">&larr; Matrices</button>
-            <button class="btn-primary" data-go="home">Back to Home</button>
+          <div class="det-box" id="det-box">
+            <span id="det-label">$\det(A)$ (Area Scale)</span>
+            <strong id="det-readout">+1.00</strong>
           </div>
         </aside>
 
-        <div class="canvas-stage">
-          <div class="stage-header">
-            <span>Synchronized Dual-Graph Transformation</span>
-            <span class="stage-badge" id="badge-transforms">T: ℝ² → ℝ²</span>
+        <div class="stage-column">
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span>Before vs. After Transformation — Watch Grid Lines, Basis &amp; $\vec{v}$</span>
+              <span style="font-size:0.75rem; color:var(--text-muted);" id="hint-transforms">Scroll to zoom both views</span>
+            </div>
+
+            <div class="dual-canvas-grid">
+              <div class="dual-slot">
+                <div class="slot-label">
+                  <span>Initial Space $V$ (Original Grid)</span>
+                  <span id="tr-in-area-label" style="color: var(--accent-blue);">Unit Area = 1</span>
+                </div>
+                <div class="canvas-wrap dual-wrap">
+                  <div class="zoom-hud" data-zoom-tab="transforms">
+                    <button class="zoom-btn" data-action="out" title="Zoom Out">&minus;</button>
+                    <span class="zoom-pct" id="zoom-pct-transforms">100%</span>
+                    <button class="zoom-btn" data-action="in" title="Zoom In">+</button>
+                    <button class="zoom-btn" data-action="reset" title="Reset View">&#x21BA;</button>
+                  </div>
+                  <canvas id="canvas-transform-in"></canvas>
+                </div>
+              </div>
+
+              <div class="dual-slot">
+                <div class="slot-label">
+                  <span>Transformed Space $W$ (After $T$)</span>
+                  <span id="tr-out-area-label" style="color: var(--accent-green);">Area = $|\det(A)|$</span>
+                </div>
+                <div class="canvas-wrap dual-wrap">
+                  <canvas id="canvas-transform-out"></canvas>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div class="dual-canvas-grid">
-            <div class="dual-slot">
-              <div class="slot-label">
-                <span>Domain Space $V$ (Input)</span>
-                <span style="color: var(--accent-blue);">Unit Area = 1</span>
-              </div>
-              <div class="canvas-wrap">
-                <canvas id="canvas-transform-in"></canvas>
-              </div>
-            </div>
+          <!-- Docked Live Matrix-Vector Multiplication Strip (Always Visible with Graphs!) -->
+          <div class="live-dock" id="transforms-below-box"></div>
+        </div>
+      </div>
 
-            <div class="dual-slot">
-              <div class="slot-label">
-                <span>Transformed Space $W$ (Output)</span>
-                <span style="color: var(--accent-green);">Scaled Area = $|\det(A)|$</span>
-              </div>
-              <div class="canvas-wrap">
-                <canvas id="canvas-transform-out"></canvas>
-              </div>
-            </div>
+      <!-- THEORY & MATRIX MULTIPLICATION GENERALIZATION BELOW COCKPIT -->
+      <section class="reference-section">
+        <div class="theory-card">
+          <h4>What is a Linear Transformation?</h4>
+          <p>
+            A <strong>transformation</strong> $T: V \to W$ is a map that takes every vector $\vec{v}$ from an input vector space $V$ and transforms it into an output vector $T(\vec{v})$ in a target vector space $W$.
+          </p>
+          <p style="margin-top:6px;">
+            It is a <strong>linear transformation</strong> when it preserves the algebraic structure of space—geometrically keeping the origin fixed and keeping straight, parallel, evenly spaced grid lines straight, parallel, and evenly spaced.
+          </p>
+        </div>
+
+        <div class="theory-card">
+          <h4>Conditions to Follow (Linearity)</h4>
+          <p>For all $\vec{v}_1, \vec{v}_2 \in V$ and every scalar $\alpha \in \mathbb{R}$:</p>
+          <ul style="margin-top:5px;">
+            <li><strong>Additivity:</strong> $T(\vec{v}_1 + \vec{v}_2) = T(\vec{v}_1) + T(\vec{v}_2)$</li>
+            <li><strong>Scaling (Homogeneity):</strong> $T(\alpha \vec{v}) = \alpha\, T(\vec{v})$</li>
+          </ul>
+          <p class="theory-conclusion">
+            Any map satisfying both conditions is completely determined by where it sends the basis vectors: $T(\hat{e}_1), T(\hat{e}_2), \dots$ become the columns of its matrix $A$.
+          </p>
+        </div>
+      </section>
+
+      <section class="synthesis-section">
+        <h3>From Transformations to Generalized Matrix Multiplication</h3>
+        <div class="synthesis-steps">
+          <div class="synth-card">
+            <h4>1. Matrix–Vector Multiplication ($A\vec{v}$)</h4>
+            <p>
+              Write any vector as $\vec{v} = v_1\hat{e}_1 + v_2\hat{e}_2 + \dots + v_n\hat{e}_n$.
+              By linearity, $T(\vec{v}) = v_1 T(\hat{e}_1) + v_2 T(\hat{e}_2) + \dots + v_n T(\hat{e}_n)$.
+              Since column $j$ of $A$ is $T(\hat{e}_j)$, multiplying $A\vec{v}$ is simply taking the <strong>linear combination of the columns of $A$</strong> weighted by the entries of $\vec{v}$.
+            </p>
+          </div>
+          <div class="synth-card">
+            <h4>2. Applying Two Transformations in Sequence</h4>
+            <p>
+              Suppose $T_1: U \to V$ has matrix $A$, and $T_2: V \to W$ has matrix $B$.
+              Transforming $\vec{v}$ first by $T_1$ gives $A\vec{v}$, and then applying $T_2$ gives:
+              $$(T_2 \circ T_1)(\vec{v}) = T_2(T_1(\vec{v})) = B(A\vec{v})$$
+            </p>
+          </div>
+          <div class="synth-card">
+            <h4>3. Generalizing Matrix Multiplication ($BA$)</h4>
+            <p>
+              Because $T_2 \circ T_1$ is itself a linear transformation, it has a single combined matrix called the product $BA$: $(BA)\vec{v} = B(A\vec{v})$.
+              Column $j$ of $BA$ is $B\vec{a}_j$ (where $\vec{a}_j$ is column $j$ of $A$), yielding the general formula $(BA)_{ij} = \sum_k B_{ik} A_{kj}$.
+            </p>
           </div>
         </div>
+        <div class="theorem-banner">
+          <strong>Key Insight:</strong> Matrix multiplication is not an arbitrary row-by-column arithmetic trick—it is the exact algebraic representation of <strong>transforming vectors and composing linear transformations</strong> one after another.
+        </div>
+      </section>
+
+      <div class="page-nav-footer">
+        <button class="btn-ghost" data-go="matrices">&larr; Matrices</button>
+        <button class="btn-primary" data-go="home">Back to Home</button>
       </div>
     </section>
 
@@ -962,55 +1133,247 @@
 
   <script>
     /* =========================================================
-       SECTION A: NAVIGATION & GLOBAL APP STATE
+       SECTION A: GLOBAL STATE & PRESETS
     ========================================================= */
+    const DEFAULT_CAM = { theta: 0.62, phi: 0.42 };
+    const SUBS = ['₁', '₂', '₃', '₄', '₅'];
+
     const AppState = {
       activeTab: 'home',
-      dimensions: {
-        spaces: 'R1',
-        bases: 'R2',
-        matrices: 'R2',
-        transforms: 'R2'
+      dimensions: { spaces: 'R1', bases: 'R2', matrices: 'R2', transforms: 'R2' },
+      zoom: { spaces: 1, bases: 1, matrices: 1, transforms: 1 },
+      camera3D: { ...DEFAULT_CAM },
+      slices3D: { R4: [], R5: [] },
+
+      basesMod: {
+        mode: 'subspace',
+        subspaceKey: { R2: 'line', R3: 'plane' },
+        subspaceScalar: 1.5,
+        spanKey: { R2: 'two_indep', R3: 'two_plane' },
+        spanAlphas: [1.2, 0.8, 0.6],
+        basisKey: { R2: 'standard', R3: 'standard' },
+        basisTarget2D: [3, 2],
+        basisTarget3D: [2, 2, 1]
+      },
+
+      matMod: {
+        basisMode: 'standard',
+        customBasisVecs2D: [[1, 0], [0.5, 1]],
+        customBasisVecs3D: [[1, 0, 0], [0.5, 1, 0], [0, 0.5, 1]],
+        presetIdx: 0,
+        u2: [2, 1], v2: [1, 2],
+        u3: [1.5, 0.5, 1], v3: [0.5, 1.5, 0.5],
+        op: 'add',
+        alpha: 1.5, alpha1: 1.5, alpha2: -1
+      },
+
+      trMod: {
+        presetKey: { R2: 'rot45', R3: 'rotZ45' },
+        mat2: [[0.71, -0.71], [0.71, 0.71]],
+        mat3: [[0.71, -0.71, 0], [0.71, 0.71, 0], [0, 0, 1]],
+        v2: [1.5, 1], v3: [1.5, 1, 1],
+        t: 1.0, animId: null
       }
     };
 
     const DIM_LABELS = {
       R1: 'V = ℝ (1D Line)',
       R2: 'V = ℝ² (2D Plane)',
-      R3: 'V = ℝ³ (3D Space — Phase 4)',
-      R4: 'V = ℝ⁴ / ℝ⁵ (Algebraic)'
+      R3: 'V = ℝ³ (3D Space — Drag to Rotate)',
+      R4: 'V = ℝ⁴ — ⁴C₃ = 4 Random 3D Slices',
+      R5: 'V = ℝ⁵ — ⁵C₃ = 10 Random 3D Slices'
     };
+
+    const SUBSPACE_DATA = {
+      R2: [
+        { key: 'zero', label: 'Origin {0}', valid: true, badge: '0D Subspace of ℝ²', title: 'Trivial Subspace: W = {(0, 0)} ⊆ ℝ²', u: [0,0], v: [0,0],
+          allList: ['<strong>0D (shown):</strong> Trivial subspace $\\{\\vec{0}\\}$.', '<strong>1D:</strong> Any line through $\\vec{0}$.', '<strong>2D:</strong> Whole plane $\\mathbb{R}^2$.'],
+          checks: ['Neutral element $(0,0) \\in W$ ✓', 'Addition $\\vec{0}+\\vec{0}=\\vec{0} \\in W$ ✓', 'Scaling $c\\vec{0}=\\vec{0} \\in W$ ✓'] },
+        { key: 'line', label: 'Line through 0 (y = 0.5x)', valid: true, badge: '1D Subspace of ℝ²', title: 'Line Through Origin: W = {t(2, 1) | t ∈ ℝ} ⊆ ℝ²', u: [2,1], v: [-1,-0.5],
+          allList: ['<strong>0D:</strong> Trivial subspace $\\{\\vec{0}\\}$.', '<strong>1D (shown):</strong> Any line through $\\vec{0}$ ($y = mx$).', '<strong>2D:</strong> Whole plane $\\mathbb{R}^2$.'],
+          checks: ['Neutral element: $t=0 \\implies (0,0) \\in W$ ✓', 'Addition: $(t_1+t_2)(2,1) \\in W$ ✓', 'Scaling: $(ct)(2,1) \\in W$ ✓'] },
+        { key: 'whole', label: 'Whole Plane ℝ²', valid: true, badge: '2D Subspace of ℝ²', title: 'Improper Subspace: W = ℝ²', u: [2,1], v: [-1,2],
+          allList: ['<strong>0D:</strong> $\\{\\vec{0}\\}$.', '<strong>1D:</strong> Lines through $\\vec{0}$.', '<strong>2D (shown):</strong> All of $\\mathbb{R}^2$.'],
+          checks: ['Neutral element $(0,0) \\in \\mathbb{R}^2$ ✓', 'Closed under addition ✓', 'Closed under scalar multiplication ✓'] },
+        { key: 'shifted', label: 'Shifted Line (y=0.5x+1.5) ✗', valid: false, danger: true, badge: 'NOT a Subspace', title: 'Counterexample: Shifted Line y = 0.5x + 1.5', u: [0,1.5], v: [2,2.5],
+          allList: ['<strong>Valid subspaces of $\\mathbb{R}^2$:</strong> $\\{\\vec{0}\\}$, lines through $\\vec{0}$, and $\\mathbb{R}^2$.', 'Shifted lines miss $\\vec{0}$ and fail closure.'],
+          checks: ['Neutral element FAILS: $(0,0) \\notin W$ ✗', 'Addition FAILS: $(0,1.5)+(2,2.5)=(2,4) \\notin W$ ✗', 'Scaling FAILS: $c\\vec{u} \\notin W$ for $c \\neq 1$ ✗'] }
+      ],
+      R3: [
+        { key: 'zero', label: 'Origin {0}', valid: true, badge: '0D Subspace of ℝ³', title: 'Trivial Subspace: W = {(0,0,0)} ⊆ ℝ³', u: [0,0,0], v: [0,0,0],
+          allList: ['<strong>0D (shown):</strong> $\\{\\vec{0}\\}$.', '<strong>1D:</strong> Lines through $\\vec{0}$.', '<strong>2D:</strong> Planes through $\\vec{0}$.', '<strong>3D:</strong> $\\mathbb{R}^3$.'],
+          checks: ['$(0,0,0) \\in W$ ✓', 'Closed under addition ✓', 'Closed under scaling ✓'] },
+        { key: 'line', label: 'Line through 0', valid: true, badge: '1D Subspace of ℝ³', title: '1D Line Through Origin: W = {t(1,1,1)} ⊆ ℝ³', u: [1.2,1.2,1.2], v: [-0.6,-0.6,-0.6], dir: [1,1,1],
+          allList: ['<strong>0D:</strong> $\\{\\vec{0}\\}$.', '<strong>1D (shown):</strong> Line through $\\vec{0}$.', '<strong>2D:</strong> Planes through $\\vec{0}$.', '<strong>3D:</strong> $\\mathbb{R}^3$.'],
+          checks: ['$t=0 \\implies \\vec{0} \\in W$ ✓', 'Addition $(t_1+t_2)\\vec{d} \\in W$ ✓', 'Scaling $(ct)\\vec{d} \\in W$ ✓'] },
+        { key: 'plane', label: 'Plane through 0', valid: true, badge: '2D Subspace of ℝ³', title: '2D Plane Through Origin: z = 0.4x + 0.3y ⊆ ℝ³', u: [1.5,0,0.6], v: [0,1.6,0.48], p1: [1,0,0.4], p2: [0,1,0.3],
+          allList: ['<strong>0D:</strong> $\\{\\vec{0}\\}$.', '<strong>1D:</strong> Lines through $\\vec{0}$.', '<strong>2D (shown):</strong> Plane $ax+by+cz=0$.', '<strong>3D:</strong> $\\mathbb{R}^3$.'],
+          checks: ['$(0,0,0)$ satisfies $z=0.4x+0.3y$ ✓', 'Sum stays on plane ✓', 'Scaled vector stays on plane ✓'] },
+        { key: 'whole', label: 'Whole Space ℝ³', valid: true, badge: '3D Subspace of ℝ³', title: 'Improper Subspace: W = ℝ³', u: [1.8,0.4,0.6], v: [-0.4,1.5,1.1],
+          allList: ['<strong>0D:</strong> $\\{\\vec{0}\\}$.', '<strong>1D:</strong> Lines through $\\vec{0}$.', '<strong>2D:</strong> Planes through $\\vec{0}$.', '<strong>3D (shown):</strong> All of $\\mathbb{R}^3$.'],
+          checks: ['$(0,0,0) \\in \\mathbb{R}^3$ ✓', 'Closed under addition ✓', 'Closed under scaling ✓'] },
+        { key: 'shifted', label: 'Shifted Plane (z=1.6) ✗', valid: false, danger: true, badge: 'NOT a Subspace', title: 'Counterexample: Shifted Plane z = 1.6', u: [1.2,0.2,1.6], v: [-0.4,1.2,1.6], p1: [1,0,0], p2: [0,1,0], offset: [0,0,1.6],
+          allList: ['<strong>Valid subspaces of $\\mathbb{R}^3$:</strong> $\\{\\vec{0}\\}$, lines/planes through $\\vec{0}$, and $\\mathbb{R}^3$.'],
+          checks: ['Neutral element FAILS: $(0,0,0) \\notin W$ ✗', 'Addition FAILS: sum has $z=3.2 \\neq 1.6$ ✗', 'Scaling FAILS: $cz \\neq 1.6$ for $c \\neq 1$ ✗'] }
+      ]
+    };
+
+    const SPAN_DATA = {
+      R2: [
+        { key: 'one', label: '1 Vec: {(2,1)}', vectors: [[2,1]], spanDim: 1, spansV: false, geom: 'A <strong>1D line</strong> through the origin.', reason: 'Combinations $\\alpha_1(2,1)$ stay on one line; points off this line are unreachable ($\\operatorname{span}(S) \\neq \\mathbb{R}^2$).' },
+        { key: 'collinear', label: '2 Collinear', vectors: [[1,1],[2,2]], spanDim: 1, spansV: false, geom: 'Still a <strong>1D line</strong> through the origin.', reason: 'Since $(2,2)=2(1,1)$, the second vector adds no new direction ($\\operatorname{span}(S) \\neq \\mathbb{R}^2$).' },
+        { key: 'two_indep', label: '2 Independent', vectors: [[2,0.5],[0.5,2]], spanDim: 2, spansV: true, geom: 'The <strong>entire 2D plane $\\mathbb{R}^2$</strong>!', reason: 'Independent directions cover all of $\\mathbb{R}^2$: $\\operatorname{span}(S) = \\mathbb{R}^2$ — <strong>Spanning Set!</strong>' },
+        { key: 'three_redun', label: '3 Vecs (Redundant)', vectors: [[2,0],[0,2],[1.5,1.5]], spanDim: 2, spansV: true, geom: 'The <strong>entire plane $\\mathbb{R}^2$</strong> (redundant).', reason: '$\\operatorname{span}(S)=\\mathbb{R}^2$ (spanning set), though $(1.5,1.5)$ is redundant—previewing why a basis also needs independence.' }
+      ],
+      R3: [
+        { key: 'one_line', label: '1 Vector (Line)', vectors: [[1.4,1,0.8]], spanDim: 1, spansV: false, geom: 'A <strong>1D line</strong> in $\\mathbb{R}^3$.', reason: 'One vector only reaches a line: $\\operatorname{span}(S) \\subsetneq \\mathbb{R}^3$.' },
+        { key: 'two_plane', label: '2 Vectors (Plane)', vectors: [[1.6,0,0.5],[0,1.6,0.4]], spanDim: 2, spansV: false, geom: 'A <strong>2D plane</strong> through the origin.', reason: 'All $\\alpha_1\\vec{v}_1 + \\alpha_2\\vec{v}_2$ stay on the shaded plane; cannot span all of $\\mathbb{R}^3$.' },
+        { key: 'three_coplanar', label: '3 Coplanar', vectors: [[1.5,0,0.3],[0,1.5,0.3],[1.5,1.5,0.6]], spanDim: 2, spansV: false, geom: 'Trapped on a <strong>2D plane</strong>.', reason: '$\\vec{v}_3 = \\vec{v}_1 + \\vec{v}_2$ adds no 3rd dimension. $\\operatorname{span}(S) \\neq \\mathbb{R}^3$.' },
+        { key: 'three_full', label: '3 Non-Coplanar (Full ℝ³)', vectors: [[1.6,0,0],[0.3,1.6,0],[0,0.3,1.6]], spanDim: 3, spansV: true, geom: 'The <strong>entire 3D space $\\mathbb{R}^3$</strong>!', reason: '$\\vec{v}_3$ lifts out of the plane of $\\vec{v}_1,\\vec{v}_2$, reaching every point in $\\mathbb{R}^3$. <strong>Spanning Set!</strong>' }
+      ]
+    };
+
+    const BASIS_DATA = {
+      R2: [
+        { key: 'standard', label: 'Standard {(1,0),(0,1)}', vectors: [[1,0],[0,1]], valid: true, note: 'Standard orthogonal basis of $\\mathbb{R}^2$.' },
+        { key: 'sheared', label: 'Sheared {(1,0),(1,1)}', vectors: [[1,0],[1,1]], valid: true, note: 'A distinct valid basis—showing <strong>basis is not unique</strong>!' },
+        { key: 'tilted', label: 'Rotated {(1,1),(-1,1)}', vectors: [[1,1],[-1,1]], valid: true, note: 'Rotated & scaled valid basis of $\\mathbb{R}^2$.' },
+        { key: 'dependent', label: 'Dependent {(1,1),(2,2)} ✗', vectors: [[1,1],[2,2]], valid: false, danger: true, note: '<strong>Not a basis:</strong> $\\vec{e}_2 = 2\\vec{e}_1$ fails linear independence.' }
+      ],
+      R3: [
+        { key: 'standard', label: 'Standard {e₁,e₂,e₃}', vectors: [[1,0,0],[0,1,0],[0,0,1]], valid: true, note: 'Standard orthogonal basis of $\\mathbb{R}^3$.' },
+        { key: 'sheared', label: 'Alternate {(1,0,0),(1,1,0),(0,1,1)}', vectors: [[1,0,0],[1,1,0],[0,1,1]], valid: true, note: 'Valid non-orthogonal basis ($\\det=1$)—non-uniqueness in $\\mathbb{R}^3$.' },
+        { key: 'tilted', label: 'Scaled {(2,0,0),(0,1,1),(0,-1,1)}', vectors: [[2,0,0],[0,1,1],[0,-1,1]], valid: true, note: 'Third distinct basis of $\\mathbb{R}^3$ ($\\det=4$).' },
+        { key: 'dependent', label: 'Coplanar Dependent ✗', vectors: [[1,0,0],[0,1,0],[1,1,0]], valid: false, danger: true, note: '<strong>Not a basis:</strong> $\\vec{e}_3 = \\vec{e}_1 + \\vec{e}_2$ collapses to a plane.' }
+      ]
+    };
+
+    const MAT_VEC_PRESETS = {
+      R2: [
+        { label: 'Pair 1: (2,1) & (1,2)', u: [2, 1], v: [1, 2] },
+        { label: 'Pair 2: (2,-1) & (-1,2)', u: [2, -1], v: [-1, 2] },
+        { label: 'Pair 3: (1,1.5) & (-2,0.5)', u: [1, 1.5], v: [-2, 0.5] }
+      ],
+      R3: [
+        { label: 'Pair 1', u: [1.5, 0.5, 1], v: [0.5, 1.5, 0.5] },
+        { label: 'Pair 2', u: [2, -1, 0.5], v: [-0.5, 1.5, 1.5] },
+        { label: 'Pair 3', u: [1, 1, -1], v: [0.5, -1.5, 2] }
+      ]
+    };
+
+    const TR_PRESETS = {
+      R2: [
+        { key: 'rot45', label: 'Rotation (45°)', mat: [[0.71,-0.71],[0.71,0.71]], desc: 'Rotates the grid 45° counterclockwise while preserving lengths and area ($\\det = +1$).' },
+        { key: 'reflect', label: 'Reflection (y=x)', mat: [[0,1],[1,0]], desc: 'Flips space across $y=x$, swapping $\\hat{e}_1$ and $\\hat{e}_2$ and reversing orientation ($\\det = -1$).' },
+        { key: 'shear', label: 'Horizontal Shear', mat: [[1,1],[0,1]], desc: 'Keeps $\\hat{e}_1$ fixed while tilting $\\hat{e}_2$ sideways—slants the grid with unchanged area ($\\det = +1$).' },
+        { key: 'scale', label: 'Stretch / Scale', mat: [[2,0],[0,0.75]], desc: 'Stretches $x$ by $2\\times$ and compresses $y$ by $0.75\\times$, scaling area by $\\det = 1.5$.' },
+        { key: 'collapse', label: 'Collapse (Projection)', mat: [[1,1],[0.5,0.5]], desc: 'Maps both basis vectors onto one line—flattening 2D space into 1D ($\\det = 0$).' },
+        { key: 'custom', label: 'Custom Input', mat: null, desc: 'Your custom matrix $A$: Column 1 is $T(\\hat{e}_1)$ and Column 2 is $T(\\hat{e}_2)$.' }
+      ],
+      R3: [
+        { key: 'rotZ45', label: 'Rotation (45° z)', mat: [[0.71,-0.71,0],[0.71,0.71,0],[0,0,1]], desc: 'Rotates the $xy$-plane 45° counterclockwise around the $z$-axis ($\\det = +1$).' },
+        { key: 'reflectXY', label: 'Reflection (xy)', mat: [[1,0,0],[0,1,0],[0,0,-1]], desc: 'Reflects across the $xy$-plane by negating $z$, inverting orientation ($\\det = -1$).' },
+        { key: 'shear3D', label: '3D Shear', mat: [[1,0.8,0.5],[0,1,0],[0,0,1]], desc: 'Shears space along $x$ proportional to $y$ and $z$, preserving volume ($\\det = +1$).' },
+        { key: 'scale3D', label: 'Stretch / Scale', mat: [[1.5,0,0],[0,0.8,0],[0,0,1.4]], desc: 'Scales each axis independently, multiplying volume by $\\det = 1.68$.' },
+        { key: 'projXY', label: 'Collapse (xy-plane)', mat: [[1,0,0],[0,1,0],[0,0,0]], desc: 'Projects 3D space flat onto the $xy$-plane, collapsing volume to $0$ ($\\det = 0$).' },
+        { key: 'custom', label: 'Custom Input', mat: null, desc: 'Your custom $3\\times 3$ transformation matrix $A$.' }
+      ]
+    };
+
+    /* =========================================================
+       SECTION B: LINEAR ALGEBRA MATH HELPERS
+    ========================================================= */
+    const det2 = (a, b) => a[0] * b[1] - a[1] * b[0];
+    const det2Mat = M => M[0][0] * M[1][1] - M[0][1] * M[1][0];
+    const cross3 = (b, c) => [b[1]*c[2]-b[2]*c[1], b[2]*c[0]-b[0]*c[2], b[0]*c[1]-b[1]*c[0]];
+    const dot3 = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
+    const det3 = (a, b, c) => dot3(a, cross3(b, c));
+    const det3Mat = M => det3([M[0][0],M[1][0],M[2][0]], [M[0][1],M[1][1],M[2][1]], [M[0][2],M[1][2],M[2][2]]);
+    const solve2D = (e1, e2, v) => { const D = det2(e1, e2); return Math.abs(D) < 1e-6 ? null : [det2(v, e2)/D, det2(e1, v)/D]; };
+    const solve3D = (e1, e2, e3, v) => { const D = det3(e1, e2, e3); return Math.abs(D) < 1e-6 ? null : [det3(v,e2,e3)/D, det3(e1,v,e3)/D, det3(e1,e2,v)/D]; };
+    const matVec2 = (M, v) => [M[0][0]*v[0] + M[0][1]*v[1], M[1][0]*v[0] + M[1][1]*v[1]];
+    const matVec3 = (M, v) => [M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2], M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2], M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];
+    const lerpMat = (A, t) => A.map((row, r) => row.map((val, c) => (1 - t) * (r === c ? 1 : 0) + t * val));
+    const fmt = n => (!Number.isFinite(n) ? '0' : String(Math.abs(n) < 1e-4 ? 0 : Math.round(n * 100) / 100));
+    const colTex = arr => `\\begin{bmatrix} ${arr.map(fmt).join(' \\\\ ')} \\end{bmatrix}`;
+    const matTex = M => `\\begin{bmatrix} ${M.map(r => r.map(fmt).join(' & ')).join(' \\\\ ')} \\end{bmatrix}`;
+
+    /* =========================================================
+       SECTION C: FULLSCREEN, ZOOM & NAVIGATION
+    ========================================================= */
+    const fsBtn = document.getElementById('btn-fullscreen');
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+    fsBtn.addEventListener('click', toggleFullscreen);
+    document.addEventListener('fullscreenchange', () => {
+      fsBtn.innerHTML = document.fullscreenElement ? '&#x2715; Exit Fullscreen' : '&#x26F6; Fullscreen';
+      requestAnimationFrame(() => requestAnimationFrame(drawAllVisibleCanvases));
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key.toLowerCase() === 'f' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+        toggleFullscreen();
+      }
+    });
+
+    function setZoom(tab, factorOrVal, reset = false) {
+      if (reset) {
+        AppState.zoom[tab] = 1;
+        AppState.camera3D = { ...DEFAULT_CAM };
+      } else {
+        AppState.zoom[tab] = Math.max(0.45, Math.min(3.2, AppState.zoom[tab] * factorOrVal));
+      }
+      const badge = document.getElementById(`zoom-pct-${tab}`);
+      if (badge) badge.textContent = `${Math.round(AppState.zoom[tab] * 100)}%`;
+      drawAllVisibleCanvases();
+    }
+
+    document.querySelectorAll('.zoom-hud').forEach(hud => {
+      const tab = hud.dataset.zoomTab;
+      hud.querySelectorAll('.zoom-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const act = btn.dataset.action;
+          if (act === 'in') setZoom(tab, 1.18);
+          else if (act === 'out') setZoom(tab, 0.85);
+          else setZoom(tab, 1, true);
+        });
+      });
+    });
+
+    // Mouse-wheel zoom directly over any canvas
+    document.addEventListener('wheel', e => {
+      const canvas = e.target.closest('canvas');
+      if (!canvas) return;
+      // In R4/R5 grid allow scrolling unless Ctrl is held, or use buttons
+      if (e.target.closest('#multi-3d-spaces') && !e.ctrlKey) return;
+      e.preventDefault();
+      const tab = AppState.activeTab;
+      if (AppState.zoom[tab] !== undefined) {
+        setZoom(tab, e.deltaY < 0 ? 1.1 : 0.91);
+      }
+    }, { passive: false });
 
     function switchTab(tabId) {
       AppState.activeTab = tabId;
-
-      // Toggle visible section
-      document.querySelectorAll('.tab-view').forEach(sec => {
-        sec.classList.toggle('active', sec.id === `tab-${tabId}`);
-      });
-
-      // Toggle active top-nav button
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.tab === tabId);
-      });
-
+      document.querySelectorAll('.tab-view').forEach(s => s.classList.toggle('active', s.id === `tab-${tabId}`));
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
       window.scrollTo({ top: 0, behavior: 'smooth' });
 
-      // Redraw visible canvases once layout is painted
-      requestAnimationFrame(drawAllVisiblePlaceholders);
+      if (tabId === 'bases') syncBasesUI();
+      else if (tabId === 'matrices') syncMatricesUI();
+      else if (tabId === 'transforms') syncTransformsUI();
+
+      requestAnimationFrame(() => requestAnimationFrame(drawAllVisibleCanvases));
     }
 
-    // Top menu bar clicks
-    document.querySelectorAll('.nav-tab').forEach(btn => {
-      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-    });
+    document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+    document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.go)));
 
-    // "Continue" buttons, "Back" buttons, and Home roadmap cards
-    document.querySelectorAll('[data-go]').forEach(el => {
-      el.addEventListener('click', () => switchTab(el.dataset.go));
-    });
-
-    // Dimension sub-bar pills (R, R², R³, R⁴/R⁵)
     document.querySelectorAll('.dim-pills').forEach(group => {
       const mod = group.dataset.module;
       group.querySelectorAll('.dim-pill').forEach(pill => {
@@ -1023,144 +1386,1220 @@
       });
     });
 
-    // Chip button active toggle (UI stub for Phase 1)
-    document.querySelectorAll('.btn-row').forEach(row => {
-      row.querySelectorAll('.chip-btn').forEach(chip => {
-        chip.addEventListener('click', () => {
-          row.querySelectorAll('.chip-btn').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
-        });
+    document.querySelectorAll('#bases-mode-pills .mode-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bases-mode-pills .mode-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        AppState.basesMod.mode = btn.dataset.mode;
+        syncBasesUI();
       });
     });
 
-    // Morph slider readout stub
-    const morphSlider = document.getElementById('morph-slider');
-    const morphVal = document.getElementById('morph-val');
-    if (morphSlider) {
-      morphSlider.addEventListener('input', () => {
-        morphVal.textContent = Number(morphSlider.value).toFixed(2);
+    document.getElementById('subspace-c').addEventListener('input', e => {
+      AppState.basesMod.subspaceScalar = parseFloat(e.target.value);
+      document.getElementById('subspace-c-val').textContent = fmt(AppState.basesMod.subspaceScalar);
+      drawBasesCanvas();
+    });
+
+    document.getElementById('btn-reshuffle-spaces').addEventListener('click', () => {
+      const dim = AppState.dimensions.spaces;
+      if (dim === 'R4' || dim === 'R5') buildMulti3DGrid(dim === 'R4' ? 4 : 5);
+    });
+
+    document.querySelectorAll('#mat-basis-mode-row .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mat-basis-mode-row .chip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        AppState.matMod.basisMode = btn.dataset.bmode;
+        syncMatricesUI();
       });
+    });
+
+    document.querySelectorAll('#mat-op-row .chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#mat-op-row .chip-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        AppState.matMod.op = btn.dataset.op;
+        syncMatricesUI();
+      });
+    });
+
+    const morphSlider = document.getElementById('morph-slider');
+    morphSlider.addEventListener('input', () => {
+      stopMorphAnim();
+      AppState.trMod.t = parseFloat(morphSlider.value);
+      document.getElementById('morph-val').textContent = AppState.trMod.t.toFixed(2);
+      drawTransformsCanvases();
+    });
+
+    document.getElementById('btn-play-morph').addEventListener('click', () => {
+      if (AppState.trMod.animId) { stopMorphAnim(); return; }
+      document.getElementById('btn-play-morph').textContent = '⏸ Pause';
+      AppState.trMod.t = 0;
+      const startTime = performance.now(), duration = 1600;
+      function step(now) {
+        const raw = Math.min(1, (now - startTime) / duration);
+        const eased = raw < 0.5 ? 2*raw*raw : 1 - Math.pow(-2*raw+2, 2)/2;
+        AppState.trMod.t = eased;
+        morphSlider.value = eased.toFixed(2);
+        document.getElementById('morph-val').textContent = eased.toFixed(2);
+        drawTransformsCanvases();
+        if (raw < 1) AppState.trMod.animId = requestAnimationFrame(step);
+        else stopMorphAnim();
+      }
+      AppState.trMod.animId = requestAnimationFrame(step);
+    });
+
+    function stopMorphAnim() {
+      if (AppState.trMod.animId) { cancelAnimationFrame(AppState.trMod.animId); AppState.trMod.animId = null; }
+      document.getElementById('btn-play-morph').innerHTML = '&#9654; Play Morph';
     }
 
     function updateModuleDimensionUI(mod, dim) {
-      const badge = document.getElementById(`badge-${mod}`);
-      if (badge) badge.textContent = DIM_LABELS[dim] || dim;
-
-      // Toggle algebraic fallback for R4/R5 in Vector Spaces
       if (mod === 'spaces') {
-        const alg = document.getElementById('algebraic-spaces');
-        if (alg) alg.classList.toggle('visible', dim === 'R4');
-      }
+        document.getElementById('badge-spaces').textContent = DIM_LABELS[dim] || dim;
+        const singleCanvas = document.getElementById('canvas-spaces');
+        const multiGrid = document.getElementById('multi-3d-spaces');
+        const reshuffleBtn = document.getElementById('btn-reshuffle-spaces');
+        const subtitle = document.getElementById('stage-subtitle-spaces');
+        const hint = document.getElementById('hint-spaces');
 
-      drawAllVisiblePlaceholders();
+        const isMulti = dim === 'R4' || dim === 'R5';
+        singleCanvas.style.display = isMulti ? 'none' : 'block';
+        singleCanvas.classList.toggle('grabbable', dim === 'R3');
+        multiGrid.classList.toggle('visible', isMulti);
+        multiGrid.classList.toggle('cols-3', dim === 'R5');
+        reshuffleBtn.style.display = isMulti ? 'inline-block' : 'none';
+
+        if (dim === 'R4') {
+          subtitle.textContent = '4D Space — All ⁴C₃ = 4 Random 3D Coordinate Graphs';
+          hint.textContent = 'Drag any graph to rotate • Use + / − to zoom';
+          buildMulti3DGrid(4);
+        } else if (dim === 'R5') {
+          subtitle.textContent = '5D Space — All ⁵C₃ = 10 Random 3D Coordinate Graphs';
+          hint.textContent = 'Drag any graph to rotate • Scroll grid to view all 10';
+          buildMulti3DGrid(5);
+        } else if (dim === 'R3') {
+          subtitle.textContent = '3D Cartesian Vector Space';
+          hint.textContent = 'Drag to rotate • Scroll to zoom';
+        } else {
+          subtitle.textContent = 'Geometric Arena — Example Vector Space';
+          hint.textContent = 'Scroll or use + / − to zoom';
+        }
+      } else if (mod === 'bases') { syncBasesUI(); }
+      else if (mod === 'matrices') { syncMatricesUI(); }
+      else if (mod === 'transforms') { syncTransformsUI(); }
+
+      requestAnimationFrame(() => requestAnimationFrame(drawAllVisibleCanvases));
     }
 
     /* =========================================================
-       SECTION B: LINEAR ALGEBRA MATH ENGINE (PHASE 2)
+       SECTION D: TAB 2, 3, 4 UI SYNCERS
     ========================================================= */
-    // Upcoming: vector add/sub/scale, basis coordinate solver, det(A), dependence check
+    function syncBasesUI() {
+      const dim = AppState.dimensions.bases, mode = AppState.basesMod.mode;
+      const dimTex = dim === 'R2' ? '\\mathbb{R}^2' : '\\mathbb{R}^3';
 
+      ['subspace', 'span', 'basis'].forEach(m => {
+        document.getElementById(`panel-mode-${m}`).style.display = (m === mode) ? 'block' : 'none';
+      });
+      document.getElementById('canvas-bases').classList.toggle('grabbable', dim === 'R3' || (dim === 'R2' && mode === 'basis'));
+      document.getElementById('hint-bases').textContent = dim === 'R3' ? 'Drag to rotate • Scroll to zoom' : (mode === 'basis' ? 'Drag amber tip v • Scroll to zoom' : 'Scroll to zoom');
+
+      const subtitle = document.getElementById('stage-subtitle-bases');
+      const badge = document.getElementById('badge-bases');
+      const below = document.getElementById('bases-below-box');
+
+      if (mode === 'subspace') {
+        const list = SUBSPACE_DATA[dim];
+        const cur = list.find(x => x.key === AppState.basesMod.subspaceKey[dim]) || list[0];
+        document.getElementById('subspace-preset-label').innerHTML = `Choose a Subset $W \\subseteq ${dimTex}$`;
+        const row = document.getElementById('subspace-presets'); row.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = `chip-btn ${item.danger ? 'danger' : ''} ${item.key === cur.key ? 'active' : ''}`;
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => { AppState.basesMod.subspaceKey[dim] = item.key; syncBasesUI(); });
+          row.appendChild(btn);
+        });
+        document.getElementById('subspace-scalar-control').style.display = cur.key === 'zero' ? 'none' : 'flex';
+        subtitle.textContent = `Whole Graph = ${dim === 'R2' ? 'ℝ²' : 'ℝ³'} • Highlighted Region = Subset W`;
+        badge.textContent = cur.badge;
+        below.innerHTML = `
+          <div class="live-dock-head">
+            <span>${cur.title}</span>
+            <span class="status-pill ${cur.valid ? 'pass' : 'fail'}">${cur.valid ? 'VALID SUBSPACE' : 'NOT A SUBSPACE'}</span>
+          </div>
+          <div class="live-dock-grid">
+            <div class="dock-mini-card"><h4>All Subspaces of $${dimTex}$</h4><ul>${cur.allList.map(li => `<li>${li}</li>`).join('')}</ul></div>
+            <div class="dock-mini-card"><h4>Condition Check</h4><ul>${cur.checks.map(li => `<li>${li}</li>`).join('')}</ul></div>
+          </div>`;
+      } else if (mode === 'span') {
+        const list = SPAN_DATA[dim];
+        const cur = list.find(x => x.key === AppState.basesMod.spanKey[dim]) || list[0];
+        document.getElementById('span-preset-label').innerHTML = `Choose a Subset $S \\subseteq ${dimTex}$`;
+        const row = document.getElementById('span-presets'); row.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = `chip-btn ${item.key === cur.key ? 'active' : ''}`;
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => { AppState.basesMod.spanKey[dim] = item.key; syncBasesUI(); });
+          row.appendChild(btn);
+        });
+        const sWrap = document.getElementById('span-sliders'); sWrap.innerHTML = '';
+        cur.vectors.forEach((vec, i) => {
+          const r = document.createElement('div'); r.className = 'slider-row';
+          r.innerHTML = `<span>$\\alpha_${i+1}$ ($\\vec{v}_${i+1}$):</span><input type="range" min="-2" max="2" step="0.1" value="${AppState.basesMod.spanAlphas[i]}" /><span class="slider-val">${fmt(AppState.basesMod.spanAlphas[i])}</span>`;
+          const inp = r.querySelector('input'), vs = r.querySelector('.slider-val');
+          inp.addEventListener('input', () => { AppState.basesMod.spanAlphas[i] = parseFloat(inp.value); vs.textContent = fmt(AppState.basesMod.spanAlphas[i]); updateSpanReadout(cur); drawBasesCanvas(); });
+          sWrap.appendChild(r);
+        });
+        updateSpanReadout(cur);
+        subtitle.textContent = `Shaded Region = span(S) inside ${dim === 'R2' ? 'ℝ²' : 'ℝ³'} • Amber Arrow = Linear Combination`;
+        badge.textContent = cur.spansV ? `Spans all of ${dim === 'R2' ? 'ℝ²' : 'ℝ³'}` : `Proper ${cur.spanDim}D Subspace`;
+        const sLatex = cur.vectors.map(v => `(${v.join(',')})`).join(',\\;');
+        below.innerHTML = `
+          <div class="live-dock-head">
+            <span>Graphical $\\operatorname{span}(S)$ in $${dimTex}$</span>
+            <span class="status-pill ${cur.spansV ? 'pass' : 'info'}">${cur.spansV ? `SPANNING SET: span(S) = ${dim === 'R2' ? 'ℝ²' : 'ℝ³'}` : `DOES NOT SPAN ${dim === 'R2' ? 'ℝ²' : 'ℝ³'}`}</span>
+          </div>
+          <div class="live-dock-grid">
+            <div class="dock-mini-card"><h4>Subset $S$ &amp; Span</h4><p>$S=\\{${sLatex}\\}$ — ${cur.geom}</p></div>
+            <div class="dock-mini-card"><h4>Spanning Set Check</h4><p>${cur.reason}</p></div>
+          </div>`;
+      } else {
+        const list = BASIS_DATA[dim];
+        const cur = list.find(x => x.key === AppState.basesMod.basisKey[dim]) || list[0];
+        document.getElementById('basis-preset-label').innerHTML = `Switch Basis $\\mathcal{B}$ in $${dimTex}$`;
+        const row = document.getElementById('basis-presets'); row.innerHTML = '';
+        list.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = `chip-btn ${item.danger ? 'danger' : ''} ${item.key === cur.key ? 'active' : ''}`;
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => { AppState.basesMod.basisKey[dim] = item.key; syncBasesUI(); });
+          row.appendChild(btn);
+        });
+        const tWrap = document.getElementById('basis-target-sliders'); tWrap.innerHTML = '';
+        const target = dim === 'R2' ? AppState.basesMod.basisTarget2D : AppState.basesMod.basisTarget3D;
+        (dim === 'R2' ? ['v_x','v_y'] : ['v_x','v_y','v_z']).forEach((cn, i) => {
+          const r = document.createElement('div'); r.className = 'slider-row';
+          r.innerHTML = `<span>$${cn}$:</span><input type="range" min="-3" max="3" step="0.5" value="${target[i]}" /><span class="slider-val">${fmt(target[i])}</span>`;
+          const inp = r.querySelector('input'), vs = r.querySelector('.slider-val');
+          inp.addEventListener('input', () => { target[i] = parseFloat(inp.value); vs.textContent = fmt(target[i]); updateBasisReadout(cur, dim); drawBasesCanvas(); });
+          tWrap.appendChild(r);
+        });
+        updateBasisReadout(cur, dim);
+        document.getElementById('basis-dep-warning').style.display = cur.valid ? 'none' : 'block';
+        subtitle.textContent = `Fixed Vector v (Amber) Decomposed Along Chosen Basis in ${dim === 'R2' ? 'ℝ²' : 'ℝ³'}`;
+        badge.textContent = cur.valid ? `Valid Basis of ${dim === 'R2' ? 'ℝ²' : 'ℝ³'}` : 'Linearly Dependent';
+        const bLatex = cur.vectors.map((v, i) => `\\vec{e}_${i+1}=(${v.join(',')})`).join(',\\;');
+        below.innerHTML = `
+          <div class="live-dock-head">
+            <span>Basis Analysis in $${dimTex}$</span>
+            <span class="status-pill ${cur.valid ? 'pass' : 'fail'}">${cur.valid ? 'LINEARLY INDEPENDENT & SPANNING' : 'FAILS LINEAR INDEPENDENCE'}</span>
+          </div>
+          <div class="live-dock-grid">
+            <div class="dock-mini-card"><h4>Chosen Set $\\mathcal{B}$</h4><p>$\\mathcal{B}=\\{${bLatex}\\}$ — ${cur.note}</p></div>
+            <div class="dock-mini-card"><h4>Non-Uniqueness Insight</h4><p>Switching $\\mathcal{B}$ changes the coordinate grid and scalars $(\\alpha_i)$ while the physical vector $\\vec{v}$ stays fixed.</p></div>
+          </div>`;
+      }
+      renderMath(document.getElementById('tab-bases'));
+      drawBasesCanvas();
+    }
+
+    function updateSpanReadout(preset) {
+      const box = document.getElementById('span-combo-readout');
+      const n = preset.vectors[0].length, sum = new Array(n).fill(0);
+      const terms = preset.vectors.map((v, i) => {
+        const a = AppState.basesMod.spanAlphas[i];
+        for (let k = 0; k < n; k++) sum[k] += a * v[k];
+        return `(${fmt(a)})\\vec{v}_${i+1}`;
+      });
+      box.innerHTML = `$\\vec{w} = ${terms.join(' + ')} = (${sum.map(fmt).join(',\\;')})$`;
+      renderMath(box);
+    }
+
+    function updateBasisReadout(preset, dim) {
+      const box = document.getElementById('basis-decomp-readout');
+      if (dim === 'R2') {
+        const v = AppState.basesMod.basisTarget2D, sol = solve2D(preset.vectors[0], preset.vectors[1], v);
+        box.innerHTML = sol
+          ? `$\\vec{v}=(${fmt(v[0])},${fmt(v[1])})=\\mathbf{${fmt(sol[0])}}\\vec{e}_1+\\mathbf{${fmt(sol[1])}}\\vec{e}_2$`
+          : `$\\vec{v}=(${fmt(v[0])},${fmt(v[1])})$ — <strong>No unique coordinates</strong> ($\\det=0$).`;
+      } else {
+        const v = AppState.basesMod.basisTarget3D, sol = solve3D(preset.vectors[0], preset.vectors[1], preset.vectors[2], v);
+        box.innerHTML = sol
+          ? `$\\vec{v}=(${v.map(fmt).join(',')})=\\mathbf{${fmt(sol[0])}}\\vec{e}_1+\\mathbf{${fmt(sol[1])}}\\vec{e}_2+\\mathbf{${fmt(sol[2])}}\\vec{e}_3$`
+          : `$\\vec{v}=(${v.map(fmt).join(',')})$ — <strong>No unique coordinates</strong> ($\\det=0$).`;
+      }
+      renderMath(box);
+    }
+
+    function getActiveMatrixBasis(dim) {
+      if (AppState.matMod.basisMode === 'standard') return dim === 'R2' ? [[1,0],[0,1]] : [[1,0,0],[0,1,0],[0,0,1]];
+      return dim === 'R2' ? AppState.matMod.customBasisVecs2D : AppState.matMod.customBasisVecs3D;
+    }
+
+    function coordsToStandard(coords, basisVecs) {
+      const n = basisVecs.length, out = new Array(n).fill(0);
+      for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) out[i] += coords[j] * basisVecs[j][i];
+      return out;
+    }
+
+    function syncMatricesUI() {
+      const dim = AppState.dimensions.matrices, n = dim === 'R2' ? 2 : 3, m = AppState.matMod;
+      document.getElementById('canvas-matrices').classList.toggle('grabbable', dim === 'R3');
+      document.getElementById('hint-matrices').textContent = dim === 'R3' ? 'Drag to rotate • Scroll to zoom' : 'Scroll to zoom';
+
+      document.getElementById('mat-custom-basis-wrap').style.display = m.basisMode === 'custom' ? 'block' : 'none';
+      const bGrid = document.getElementById('mat-custom-basis-grid');
+      bGrid.className = `matrix-bracket-grid cols-${n}`; bGrid.innerHTML = '';
+      const bVecs = dim === 'R2' ? m.customBasisVecs2D : m.customBasisVecs3D;
+      const cc = ['col-e1', 'col-e2', 'col-e3'];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.step = '0.5'; inp.className = `num-input ${cc[c]}`; inp.value = bVecs[c][r];
+        inp.addEventListener('input', () => { bVecs[c][r] = parseFloat(inp.value) || 0; updateMatricesOutputAndDraw(); });
+        bGrid.appendChild(inp);
+      }
+
+      const pRow = document.getElementById('mat-vec-presets'); pRow.innerHTML = '';
+      MAT_VEC_PRESETS[dim].forEach((p, idx) => {
+        const btn = document.createElement('button');
+        btn.className = `chip-btn ${m.presetIdx === idx ? 'active' : ''}`; btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          m.presetIdx = idx;
+          if (dim === 'R2') { m.u2 = p.u.slice(); m.v2 = p.v.slice(); } else { m.u3 = p.u.slice(); m.v3 = p.v.slice(); }
+          syncMatricesUI();
+        });
+        pRow.appendChild(btn);
+      });
+
+      const vWrap = document.getElementById('mat-vec-inputs'); vWrap.innerHTML = '';
+      const uArr = dim === 'R2' ? m.u2 : m.u3, vArr = dim === 'R2' ? m.v2 : m.v3;
+      [{ name: '$[\\vec{u}]_{\\mathcal{B}}$', color: 'var(--accent-blue)', arr: uArr },
+       { name: '$[\\vec{v}]_{\\mathcal{B}}$', color: 'var(--accent-green)', arr: vArr, hide: m.op === 'scale' }].forEach(def => {
+        const card = document.createElement('div'); card.className = 'vec-input-card';
+        if (def.hide) card.style.opacity = '0.4';
+        card.innerHTML = `<div class="vec-head" style="color:${def.color};"><span>${def.name}</span><span>${n}&times;1</span></div>`;
+        const br = document.createElement('div'); br.className = 'col-bracket';
+        def.arr.forEach((val, i) => {
+          const inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.5'; inp.className = 'num-input'; inp.value = val;
+          inp.addEventListener('input', () => { m.presetIdx = -1; def.arr[i] = parseFloat(inp.value) || 0; updateMatricesOutputAndDraw(); });
+          br.appendChild(inp);
+        });
+        card.appendChild(br); vWrap.appendChild(card);
+      });
+
+      const scWrap = document.getElementById('mat-scalar-controls'); scWrap.innerHTML = '';
+      if (m.op === 'scale') {
+        scWrap.style.display = 'block';
+        scWrap.innerHTML = `<div class="scalar-inline"><div class="scalar-box"><label>Scalar $\\alpha$:</label><input type="number" step="0.25" class="num-input" id="mat-inp-alpha" value="${m.alpha}" /></div></div>`;
+        document.getElementById('mat-inp-alpha').addEventListener('input', e => { m.alpha = parseFloat(e.target.value) || 0; updateMatricesOutputAndDraw(); });
+      } else if (m.op === 'lincomb') {
+        scWrap.style.display = 'block';
+        scWrap.innerHTML = `<div class="scalar-inline"><div class="scalar-box"><label>$\\alpha_1$ (for $\\vec{u}$):</label><input type="number" step="0.25" class="num-input" id="mat-inp-a1" value="${m.alpha1}" /></div><div class="scalar-box"><label>$\\alpha_2$ (for $\\vec{v}$):</label><input type="number" step="0.25" class="num-input" id="mat-inp-a2" value="${m.alpha2}" /></div></div>`;
+        document.getElementById('mat-inp-a1').addEventListener('input', e => { m.alpha1 = parseFloat(e.target.value) || 0; updateMatricesOutputAndDraw(); });
+        document.getElementById('mat-inp-a2').addEventListener('input', e => { m.alpha2 = parseFloat(e.target.value) || 0; updateMatricesOutputAndDraw(); });
+      } else { scWrap.style.display = 'none'; }
+
+      renderMath(document.getElementById('tab-matrices'));
+      updateMatricesOutputAndDraw();
+    }
+
+    function computeMatrixOperation(dim) {
+      const m = AppState.matMod, u = dim === 'R2' ? m.u2 : m.u3, v = dim === 'R2' ? m.v2 : m.v3;
+      let res, eqTex, opName;
+      if (m.op === 'add') {
+        res = u.map((x, i) => x + v[i]); opName = 'Addition ($\\vec{u} \\star \\vec{v}$)';
+        eqTex = `[\\vec{u}]_{\\mathcal{B}} + [\\vec{v}]_{\\mathcal{B}} = ${colTex(u)} + ${colTex(v)} = ${colTex(res)}`;
+      } else if (m.op === 'sub') {
+        res = u.map((x, i) => x - v[i]); opName = 'Subtraction ($\\vec{u} - \\vec{v}$)';
+        eqTex = `[\\vec{u}]_{\\mathcal{B}} - [\\vec{v}]_{\\mathcal{B}} = ${colTex(u)} - ${colTex(v)} = ${colTex(res)}`;
+      } else if (m.op === 'scale') {
+        res = u.map(x => m.alpha * x); opName = 'Scaling ($\\alpha \\cdot \\vec{u}$)';
+        eqTex = `${fmt(m.alpha)} \\cdot [\\vec{u}]_{\\mathcal{B}} = ${fmt(m.alpha)} ${colTex(u)} = ${colTex(res)}`;
+      } else {
+        res = u.map((x, i) => m.alpha1 * x + m.alpha2 * v[i]); opName = 'Scaling & Addition ($\\alpha_1\\vec{u} \\star \\alpha_2\\vec{v}$)';
+        eqTex = `${fmt(m.alpha1)} ${colTex(u)} + (${fmt(m.alpha2)}) ${colTex(v)} = ${colTex(res)}`;
+      }
+      return { u, v, res, eqTex, opName };
+    }
+
+    function updateMatricesOutputAndDraw() {
+      const dim = AppState.dimensions.matrices, m = AppState.matMod;
+      const bVecs = getActiveMatrixBasis(dim);
+      const detB = dim === 'R2' ? det2(bVecs[0], bVecs[1]) : det3(bVecs[0], bVecs[1], bVecs[2]);
+      const validBasis = Math.abs(detB) > 1e-5;
+
+      document.getElementById('mat-basis-warn').style.display = (m.basisMode === 'custom' && !validBasis) ? 'block' : 'none';
+      document.getElementById('badge-matrices').textContent = `V = ${dim === 'R2' ? 'ℝ²' : 'ℝ³'} • ${m.basisMode === 'standard' ? 'Standard Basis' : 'Custom Basis'}`;
+      document.getElementById('stage-subtitle-matrices').textContent = `Geometric Matrix Operation in (${dim === 'R2' ? 'ℝ²' : 'ℝ³'}, ⋆, ·)`;
+
+      const { res, eqTex, opName } = computeMatrixOperation(dim);
+      const stdRes = coordsToStandard(res, bVecs);
+      const below = document.getElementById('matrices-below-box');
+      below.innerHTML = `
+        <div class="live-dock-head">
+          <span>Matrix Equation — ${opName}</span>
+          <span class="status-pill ${validBasis ? 'pass' : 'fail'}">Standard Position: (${stdRes.map(fmt).join(', ')})</span>
+        </div>
+        <div class="math-display-box">$$${eqTex}$$</div>`;
+      renderMath(below);
+      drawMatricesCanvas();
+    }
+
+    function syncTransformsUI() {
+      const dim = AppState.dimensions.transforms, n = dim === 'R2' ? 2 : 3, tr = AppState.trMod;
+      document.getElementById('canvas-transform-in').classList.toggle('grabbable', true);
+      document.getElementById('canvas-transform-out').classList.toggle('grabbable', dim === 'R3');
+      document.getElementById('hint-transforms').textContent = dim === 'R3' ? 'Drag either graph to rotate • Scroll to zoom' : 'Drag amber tip v on left • Scroll to zoom';
+
+      const pRow = document.getElementById('tr-preset-row'); pRow.innerHTML = '';
+      TR_PRESETS[dim].forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = `chip-btn ${tr.presetKey[dim] === p.key ? 'active' : ''}`; btn.textContent = p.label;
+        btn.addEventListener('click', () => {
+          stopMorphAnim(); tr.presetKey[dim] = p.key;
+          if (p.mat) { if (dim === 'R2') tr.mat2 = p.mat.map(r => r.slice()); else tr.mat3 = p.mat.map(r => r.slice()); }
+          tr.t = 1.0; morphSlider.value = '1'; document.getElementById('morph-val').textContent = '1.00';
+          syncTransformsUI();
+        });
+        pRow.appendChild(btn);
+      });
+
+      document.getElementById('tr-matrix-label').innerHTML = dim === 'R2'
+        ? '2. Matrix $A = \\begin{bmatrix} T(\\hat{e}_1) & T(\\hat{e}_2) \\end{bmatrix}$'
+        : '2. Matrix $A = \\begin{bmatrix} T(\\hat{e}_1) & T(\\hat{e}_2) & T(\\hat{e}_3) \\end{bmatrix}$';
+
+      const mGrid = document.getElementById('tr-matrix-grid');
+      mGrid.className = `matrix-bracket-grid cols-${n}`; mGrid.innerHTML = '';
+      const M = dim === 'R2' ? tr.mat2 : tr.mat3, cc = ['col-e1', 'col-e2', 'col-e3'];
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+        const inp = document.createElement('input');
+        inp.type = 'number'; inp.step = '0.25'; inp.className = `num-input ${cc[c]}`; inp.value = M[r][c];
+        inp.addEventListener('input', () => {
+          M[r][c] = parseFloat(inp.value) || 0; tr.presetKey[dim] = 'custom';
+          document.querySelectorAll('#tr-preset-row .chip-btn').forEach(b => b.classList.toggle('active', b.textContent === 'Custom Input'));
+          updateTransformsOutputAndDraw();
+        });
+        mGrid.appendChild(inp);
+      }
+
+      const vWrap = document.getElementById('tr-vec-inputs'); vWrap.innerHTML = '';
+      const vArr = dim === 'R2' ? tr.v2 : tr.v3;
+      (dim === 'R2' ? ['v_1','v_2'] : ['v_1','v_2','v_3']).forEach((lbl, i) => {
+        const box = document.createElement('div'); box.className = 'scalar-box';
+        box.innerHTML = `<label>$${lbl}$:</label><input type="number" step="0.5" class="num-input" value="${vArr[i]}" />`;
+        box.querySelector('input').addEventListener('input', e => { vArr[i] = parseFloat(e.target.value) || 0; updateTransformsOutputAndDraw(); });
+        vWrap.appendChild(box);
+      });
+
+      renderMath(document.getElementById('tab-transforms'));
+      updateTransformsOutputAndDraw();
+    }
+
+    function updateTransformsOutputAndDraw() {
+      const dim = AppState.dimensions.transforms, tr = AppState.trMod;
+      const M = dim === 'R2' ? tr.mat2 : tr.mat3, v = dim === 'R2' ? tr.v2 : tr.v3;
+      const Tv = dim === 'R2' ? matVec2(M, v) : matVec3(M, v);
+      const det = dim === 'R2' ? det2Mat(M) : det3Mat(M);
+      const preset = TR_PRESETS[dim].find(p => p.key === tr.presetKey[dim]) || TR_PRESETS[dim][TR_PRESETS[dim].length - 1];
+
+      document.getElementById('badge-transforms').textContent = `T: ${dim === 'R2' ? 'ℝ² → ℝ²' : 'ℝ³ → ℝ³'} • ${preset.label}`;
+      document.getElementById('tr-in-area-label').textContent = dim === 'R2' ? 'Unit Area = 1' : 'Unit Volume = 1';
+      document.getElementById('tr-out-area-label').textContent = dim === 'R2' ? `Area = |det| = ${fmt(Math.abs(det))}` : `Volume = |det| = ${fmt(Math.abs(det))}`;
+
+      const detBox = document.getElementById('det-box'); detBox.classList.remove('neg', 'zero');
+      let orientText = 'Orientation preserved';
+      if (Math.abs(det) < 1e-4) { detBox.classList.add('zero'); orientText = 'Space collapses (det = 0)'; }
+      else if (det < 0) { detBox.classList.add('neg'); orientText = 'Orientation flipped'; }
+
+      document.getElementById('det-label').innerHTML = dim === 'R2' ? '$\\det(A)$ (Area Scale)' : '$\\det(A)$ (Volume Scale)';
+      document.getElementById('det-readout').textContent = `${det >= 0 ? '+' : ''}${fmt(det)}`;
+      renderMath(detBox);
+
+      const cols = [];
+      for (let c = 0; c < M.length; c++) cols.push(M.map(r => r[c]));
+      const comboTerms = cols.map((col, i) => `(${fmt(v[i])})${colTex(col)}`).join(' + ');
+
+      const below = document.getElementById('transforms-below-box');
+      below.innerHTML = `
+        <div class="live-dock-head">
+          <span>Live Transformation Equation: $T(\\vec{v}) = A\\vec{v}$</span>
+          <span class="status-pill ${Math.abs(det) < 1e-4 ? 'fail' : 'pass'}">${orientText} • ${preset.label}</span>
+        </div>
+        <div class="math-display-box">$$T(\\vec{v}) = A\\vec{v} = ${matTex(M)}${colTex(v)} = ${comboTerms} = ${colTex(Tv)}$$</div>`;
+      renderMath(below);
+      drawTransformsCanvases();
+    }
 
     /* =========================================================
-       SECTION C: CANVAS PLACEHOLDER RENDERER (UPGRADED IN PHASE 2)
+       SECTION E: COMBINATORICS (nC3) FOR R4 & R5 (FIXED RENDER)
     ========================================================= */
-    function drawPlaceholderGrid(canvasId, title, dim) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const rect = canvas.parentElement.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
+    function generateCombinationsOf3(n) {
+      const combos = [];
+      for (let i = 0; i < n; i++)
+        for (let j = i + 1; j < n; j++)
+          for (let k = j + 1; k < n; k++)
+            combos.push([`x${SUBS[i]}`, `x${SUBS[j]}`, `x${SUBS[k]}`]);
+      return combos;
+    }
 
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.floor(rect.width * dpr);
-      canvas.height = Math.floor(rect.height * dpr);
+    function shuffleArray(arr) {
+      const c = arr.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
 
+    function buildMulti3DGrid(n) {
+      const container = document.getElementById('multi-3d-spaces');
+      const key = n === 4 ? 'R4' : 'R5';
+      const triples = shuffleArray(generateCombinationsOf3(n));
+      AppState.slices3D[key] = triples;
+      container.innerHTML = '';
+
+      triples.forEach((axes, idx) => {
+        const card = document.createElement('div');
+        card.className = 'slice-card';
+        card.innerHTML = `
+          <div class="slice-header">
+            <span>Slice #${idx + 1} / ${triples.length}</span>
+            <span class="slice-axes-tag">(${axes[0]}, ${axes[1]}, ${axes[2]})</span>
+          </div>
+          <div class="slice-canvas-box grabbable">
+            <canvas data-axes='${JSON.stringify(axes)}'></canvas>
+          </div>`;
+        container.appendChild(card);
+      });
+      requestAnimationFrame(() => requestAnimationFrame(drawMulti3DCanvases));
+    }
+
+    /* =========================================================
+       SECTION F: CRISP VECTOR NOTATION & GRAPH ENGINE
+    ========================================================= */
+    function setupCanvasDPI(canvas, fallbackW = 0, fallbackH = 0) {
+      const parent = canvas.parentElement;
+      const rect = parent ? parent.getBoundingClientRect() : canvas.getBoundingClientRect();
+      const w = Math.floor(rect.width) || fallbackW;
+      const h = Math.floor(rect.height) || fallbackH;
+      if (w < 10 || h < 10) return null;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
 
-      const w = rect.width;
-      const h = rect.height;
-      const cx = w / 2;
-      const cy = h / 2;
-      const step = 44;
+    function drawArrow(ctx, x1, y1, x2, y2, color, width = 2.4, head = 9, dashed = false) {
+      const dx = x2 - x1, dy = y2 - y1;
+      if (Math.hypot(dx, dy) < 2) return;
+      ctx.save();
+      if (dashed) ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.restore();
+
+      const angle = Math.atan2(dy, dx);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(angle - Math.PI / 6), y2 - head * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - head * Math.cos(angle + Math.PI / 6), y2 - head * Math.sin(angle + Math.PI / 6));
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Crisp pill label engine: replaces broken Unicode combining arrows with hand-drawn vector caps!
+    // Syntax: prefix any single letter with "^" (e.g. "^u + ^v", "T(^e₁)") to draw a crisp arrow cap above it.
+    function createLabelPlacer(ctx, w, h) {
+      const placed = [];
+
+      function tokenize(str) {
+        const tokens = [];
+        for (let i = 0; i < str.length; i++) {
+          if (str[i] === '^' && i + 1 < str.length) {
+            tokens.push({ ch: str[i + 1], arrow: true });
+            i++;
+          } else {
+            tokens.push({ ch: str[i], arrow: false });
+          }
+        }
+        return tokens;
+      }
+
+      return function drawPill(text, rawX, rawY, color, compact = false) {
+        ctx.save();
+        const fontSize = compact ? 11 : 12.5;
+        const regularFont = `600 ${fontSize}px system-ui, -apple-system, sans-serif`;
+        const vecFont = `italic 700 ${fontSize}px Georgia, "Times New Roman", serif`;
+
+        const tokens = tokenize(text);
+        let totalW = 0;
+        const widths = tokens.map(t => {
+          ctx.font = t.arrow ? vecFont : regularFont;
+          const tw = ctx.measureText(t.ch).width + (t.arrow ? 1.5 : 0);
+          totalW += tw;
+          return tw;
+        });
+
+        const padX = compact ? 5 : 7, padY = compact ? 3 : 4;
+        const boxW = totalW + padX * 2;
+        const boxH = fontSize + padY * 2 + (tokens.some(t => t.arrow) ? 4 : 0);
+
+        // Clamp inside canvas bounds
+        const margin = 8;
+        let cx = Math.max(margin + boxW / 2, Math.min(w - margin - boxW / 2, rawX));
+        let cy = Math.max(margin + boxH / 2 + 28, Math.min(h - margin - boxH / 2, rawY)); // +28 avoids zoom HUD
+
+        // Nudge if overlapping an existing label
+        for (let attempt = 0; attempt < 6; attempt++) {
+          const hit = placed.some(b =>
+            Math.abs(cx - b.cx) < (boxW + b.w) / 2 + 3 &&
+            Math.abs(cy - b.cy) < (boxH + b.h) / 2 + 2
+          );
+          if (!hit) break;
+          cy += (attempt % 2 === 0 ? -1 : 1) * (boxH + 4) * Math.ceil((attempt + 1) / 2);
+          cy = Math.max(margin + boxH / 2 + 28, Math.min(h - margin - boxH / 2, cy));
+        }
+        placed.push({ cx, cy, w: boxW, h: boxH });
+
+        const x0 = cx - boxW / 2, y0 = cy - boxH / 2;
+        const r = 5;
+        ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(x0, y0, boxW, boxH, r);
+        ctx.fill();
+        ctx.globalAlpha = 0.55;
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Render characters + hand-drawn crisp vector caps
+        let curX = x0 + padX;
+        const textY = cy + (tokens.some(t => t.arrow) ? 2 : 0.5);
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        tokens.forEach((t, idx) => {
+          const tw = widths[idx];
+          ctx.font = t.arrow ? vecFont : regularFont;
+          ctx.fillText(t.ch, curX, textY);
+
+          if (t.arrow) {
+            const ay = textY - fontSize * 0.58;
+            const ax1 = curX + 0.5, ax2 = curX + tw - 1;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 1.15;
+            ctx.beginPath();
+            ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay);
+            ctx.moveTo(ax2 - 2.6, ay - 2.0); ctx.lineTo(ax2, ay); ctx.lineTo(ax2 - 2.6, ay + 2.0);
+            ctx.stroke();
+          }
+          curX += tw;
+        });
+
+        ctx.restore();
+      };
+    }
+
+    function make2DContext(canvas, baseUnitPx, zoom = 1) {
+      const info = setupCanvasDPI(canvas);
+      if (!info) return null;
+      const { ctx, w, h } = info;
+      const cx = w / 2, cy = h / 2;
+      const unitPx = baseUnitPx * zoom;
+      const toPx = (x, y) => [cx + x * unitPx, cy - y * unitPx];
+      const drawPill = createLabelPlacer(ctx, w, h);
 
       ctx.clearRect(0, 0, w, h);
 
-      // Subtle background grid (2D/3D) or number line (1D)
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
-      ctx.lineWidth = 1;
+      // Adaptive tick spacing so labels never crowd when zoomed out
+      const tickStep = unitPx < 28 ? 2 : 1;
+      const maxX = Math.ceil(w / (2 * unitPx)) + 1;
+      const maxY = Math.ceil(h / (2 * unitPx)) + 1;
 
-      if (dim === 'R1') {
-        // 1D Number Line Preview
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(30, cy);
-        ctx.lineTo(w - 30, cy);
-        ctx.stroke();
-
-        for (let x = cx % step; x < w - 30; x += step) {
-          if (x < 30) continue;
-          ctx.beginPath();
-          ctx.moveTo(x, cy - 6);
-          ctx.lineTo(x, cy + 6);
-          ctx.stroke();
-        }
-        // Origin dot
-        ctx.fillStyle = '#fbbf24';
-        ctx.beginPath();
-        ctx.arc(cx, cy, 5, 0, Math.PI * 2);
-        ctx.fill();
-      } else {
-        for (let x = cx % step; x < w; x += step) {
-          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-        }
-        for (let y = cy % step; y < h; y += step) {
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-        }
-        // Principal axes
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)'; ctx.lineWidth = 1;
+      for (let i = -maxX; i <= maxX; i++) {
+        const [px] = toPx(i, 0);
+        ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+      }
+      for (let j = -maxY; j <= maxY; j++) {
+        const [, py] = toPx(0, j);
+        ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
       }
 
-      // Stage label
-      ctx.fillStyle = 'rgba(159, 176, 208, 0.75)';
-      ctx.font = '13px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(`${title} [${dim}] — Ready for Phase 2 Engine`, cx, h - 22);
-    }
+      // Principal axes
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.48)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
 
-    function drawAllVisiblePlaceholders() {
-      const tab = AppState.activeTab;
-      if (tab === 'spaces') {
-        drawPlaceholderGrid('canvas-spaces', 'Vector Space Sandbox', AppState.dimensions.spaces);
-      } else if (tab === 'bases') {
-        drawPlaceholderGrid('canvas-bases', 'Basis & Subspace Canvas', AppState.dimensions.bases);
-      } else if (tab === 'matrices') {
-        drawPlaceholderGrid('canvas-matrices', 'Matrix Operations Canvas', AppState.dimensions.matrices);
-      } else if (tab === 'transforms') {
-        drawPlaceholderGrid('canvas-transform-in', 'Domain Space V', AppState.dimensions.transforms);
-        drawPlaceholderGrid('canvas-transform-out', 'Transformed Space W', AppState.dimensions.transforms);
+      // Numeric tick labels
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+      ctx.font = '10.5px ui-monospace, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      for (let i = -maxX; i <= maxX; i += tickStep) {
+        if (i === 0) continue;
+        const [px] = toPx(i, 0);
+        if (px > 18 && px < w - 18) ctx.fillText(String(i), px, cy + 5);
       }
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      for (let j = -maxY; j <= maxY; j += tickStep) {
+        if (j === 0) continue;
+        const [, py] = toPx(0, j);
+        if (py > 18 && py < h - 18) ctx.fillText(String(j), cx - 6, py);
+      }
+
+      // Axis name badges
+      ctx.fillStyle = '#94a3b8'; ctx.font = 'italic 700 13px Georgia, serif';
+      ctx.textAlign = 'right'; ctx.fillText('x', w - 10, cy - 12);
+      ctx.textAlign = 'left'; ctx.fillText('y', cx + 10, 14);
+
+      return { ctx, w, h, cx, cy, unitPx, toPx, drawPill };
     }
 
-    window.addEventListener('resize', drawAllVisiblePlaceholders);
+    function create3DStage(canvas, axisLabels = ['x','y','z'], compact = false, zoom = 1) {
+      const info = setupCanvasDPI(canvas, compact ? 250 : 0, compact ? 215 : 0);
+      if (!info) return null;
+      const { ctx, w, h } = info;
+      const cx = w / 2, cy = h / 2 + (compact ? 6 : 10);
+      const drawPill = createLabelPlacer(ctx, w, h);
+      ctx.clearRect(0, 0, w, h);
+
+      const { theta, phi } = AppState.camera3D;
+      const cosT = Math.cos(theta), sinT = Math.sin(theta);
+      const cosP = Math.cos(phi), sinP = Math.sin(phi);
+      const maxRange = 3;
+      const unitScale = Math.min(w, h) * (compact ? 0.115 : 0.108) * zoom;
+
+      function project(x, y, z) {
+        const sx = (-sinT * x + cosT * y);
+        const sy = (-sinP * cosT * x - sinP * sinT * y + cosP * z);
+        const depth = (cosP * cosT * x + cosP * sinT * y + sinP * z);
+        const persp = 1 / Math.max(0.35, 1 - depth * 0.032);
+        return { x: cx + sx * unitScale * persp, y: cy - sy * unitScale * persp, depth };
+      }
+
+      // Subtle floor grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)'; ctx.lineWidth = 1;
+      for (let g = -maxRange; g <= maxRange; g++) {
+        if (g === 0) continue;
+        const a1 = project(g, -maxRange, 0), a2 = project(g, maxRange, 0);
+        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.stroke();
+        const b1 = project(-maxRange, g, 0), b2 = project(maxRange, g, 0);
+        ctx.beginPath(); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+      }
+
+      const origin = project(0, 0, 0);
+      const axisLen = maxRange + 0.55;
+      const axisDefs = [
+        { dir: [1,0,0], label: axisLabels[0], color: '#38bdf8' },
+        { dir: [0,1,0], label: axisLabels[1], color: '#34d399' },
+        { dir: [0,0,1], label: axisLabels[2], color: '#a78bfa' }
+      ].map(ax => ({
+        ...ax,
+        posEnd: project(ax.dir[0]*axisLen, ax.dir[1]*axisLen, ax.dir[2]*axisLen),
+        negEnd: project(-ax.dir[0]*maxRange, -ax.dir[1]*maxRange, -ax.dir[2]*maxRange)
+      })).sort((a, b) => a.posEnd.depth - b.posEnd.depth);
+
+      axisDefs.forEach(ax => {
+        ctx.save();
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = ax.color; ctx.globalAlpha = 0.28; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(origin.x, origin.y); ctx.lineTo(ax.negEnd.x, ax.negEnd.y); ctx.stroke();
+        ctx.restore();
+
+        ctx.save(); ctx.globalAlpha = 0.78;
+        drawArrow(ctx, origin.x, origin.y, ax.posEnd.x, ax.posEnd.y, ax.color, compact ? 1.6 : 2.0, compact ? 6 : 8);
+        ctx.restore();
+
+        // Subtle unit tick dots
+        ctx.fillStyle = ax.color;
+        for (let t = 1; t <= maxRange; t++) {
+          const pt = project(ax.dir[0]*t, ax.dir[1]*t, ax.dir[2]*t);
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, compact ? 1.6 : 2.1, 0, Math.PI * 2); ctx.fill();
+        }
+
+        const lblPt = project(ax.dir[0]*(axisLen+0.42), ax.dir[1]*(axisLen+0.42), ax.dir[2]*(axisLen+0.42));
+        drawPill(ax.label, lblPt.x, lblPt.y, ax.color, compact);
+      });
+
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath(); ctx.arc(origin.x, origin.y, compact ? 3 : 3.8, 0, Math.PI * 2); ctx.fill();
+
+      function draw3DPlane(p1, p2, offset = [0,0,0], fill = 'rgba(167,139,250,0.2)', stroke = 'rgba(167,139,250,0.65)', r = 2.4) {
+        const pt = (s, t) => project(offset[0]+s*p1[0]+t*p2[0], offset[1]+s*p1[1]+t*p2[1], offset[2]+s*p1[2]+t*p2[2]);
+        const cs = [pt(-r,-r), pt(r,-r), pt(r,r), pt(-r,r)];
+        ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(cs[0].x, cs[0].y); cs.slice(1).forEach(c => ctx.lineTo(c.x, c.y)); ctx.closePath();
+        ctx.fill(); ctx.stroke(); ctx.restore();
+      }
+
+      function draw3DParallelepiped(a, b, c, fill = 'rgba(56,189,248,0.12)', stroke = 'rgba(56,189,248,0.55)') {
+        const add = (p, q) => [p[0]+q[0], p[1]+q[1], p[2]+q[2]];
+        const pts = [[0,0,0], a, add(a,b), b, c, add(a,c), add(add(a,b),c), add(b,c)].map(p => project(p[0],p[1],p[2]));
+        const faces = [[0,1,2,3],[4,5,6,7],[0,1,5,4],[2,3,7,6],[0,3,7,4],[1,2,6,5]];
+        ctx.save(); ctx.fillStyle = fill; ctx.strokeStyle = stroke; ctx.lineWidth = 1.1;
+        faces.forEach(f => {
+          ctx.beginPath(); ctx.moveTo(pts[f[0]].x, pts[f[0]].y);
+          f.slice(1).forEach(idx => ctx.lineTo(pts[idx].x, pts[idx].y));
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+      }
+
+      function draw3DVec(vec, color, label = '', from = [0,0,0], width = 2.6, dashed = false) {
+        const p0 = project(from[0], from[1], from[2]);
+        const p1 = project(from[0]+vec[0], from[1]+vec[1], from[2]+vec[2]);
+        drawArrow(ctx, p0.x, p0.y, p1.x, p1.y, color, width, 9, dashed);
+        if (label) {
+          const ang = Math.atan2(p1.y - p0.y, p1.x - p0.x);
+          drawPill(label, p1.x + Math.cos(ang) * 18, p1.y + Math.sin(ang) * 16 - 4, color, compact);
+        }
+      }
+
+      return { ctx, w, h, origin, project, drawPill, draw3DPlane, draw3DParallelepiped, draw3DVec };
+    }
+
+    // Outward radial offset for crisp 2D vector tip labels
+    function tipPos(cx, cy, px, py, dist = 18) {
+      const ang = Math.atan2(py - cy, px - cx);
+      return [px + Math.cos(ang) * dist, py + Math.sin(ang) * dist];
+    }
 
     /* =========================================================
-       SECTION D: KATEX AUTO-RENDER HELPER
+       SECTION G: MODULE CANVAS RENDERERS
     ========================================================= */
-    function renderMath() {
-      if (typeof renderMathInElement === 'function') {
-        renderMathInElement(document.body, {
-          delimiters: [
-            { left: '$$', right: '$$', display: true },
-            { left: '$', right: '$', display: false }
-          ],
+    function drawBasesCanvas() {
+      const canvas = document.getElementById('canvas-bases');
+      if (!canvas) return;
+      const dim = AppState.dimensions.bases, mode = AppState.basesMod.mode, z = AppState.zoom.bases;
+
+      if (dim === 'R2') {
+        const g = make2DContext(canvas, 50, z);
+        if (!g) return;
+        const { ctx, w, h, cx, cy, toPx, drawPill } = g;
+
+        if (mode === 'subspace') {
+          const cur = SUBSPACE_DATA.R2.find(x => x.key === AppState.basesMod.subspaceKey.R2);
+          const cVal = AppState.basesMod.subspaceScalar;
+          if (cur.key === 'whole') { ctx.fillStyle = 'rgba(167,139,250,0.11)'; ctx.fillRect(0,0,w,h); }
+          else if (cur.key === 'line') {
+            const p1 = toPx(-20,-10), p2 = toPx(20,10);
+            ctx.strokeStyle = 'rgba(167,139,250,0.9)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+          } else if (cur.key === 'shifted') {
+            const p1 = toPx(-20,-8.5), p2 = toPx(20,11.5);
+            ctx.save(); ctx.setLineDash([8,6]); ctx.strokeStyle = 'rgba(244,63,94,0.9)'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke(); ctx.restore();
+          } else if (cur.key === 'zero') {
+            ctx.fillStyle = 'rgba(167,139,250,0.25)'; ctx.beginPath(); ctx.arc(cx,cy,20,0,Math.PI*2); ctx.fill();
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 2.5; ctx.stroke();
+          }
+
+          if (cur.key !== 'zero') {
+            const u = cur.u, v = cur.v, sum = [u[0]+v[0], u[1]+v[1]], sc = [cVal*u[0], cVal*u[1]];
+            const pU = toPx(u[0],u[1]), pV = toPx(v[0],v[1]), pS = toPx(sum[0],sum[1]), pC = toPx(sc[0],sc[1]);
+            drawArrow(ctx, cx, cy, pU[0], pU[1], '#38bdf8', 2.6); drawPill('^u', ...tipPos(cx,cy,pU[0],pU[1]), '#38bdf8');
+            drawArrow(ctx, cx, cy, pV[0], pV[1], '#34d399', 2.6); drawPill('^v', ...tipPos(cx,cy,pV[0],pV[1]), '#34d399');
+            drawArrow(ctx, cx, cy, pS[0], pS[1], '#fbbf24', 2.7, 9, !cur.valid); drawPill('^u + ^v', ...tipPos(cx,cy,pS[0],pS[1],24), '#fbbf24');
+            drawArrow(ctx, cx, cy, pC[0], pC[1], '#c084fc', 2.3, 8, !cur.valid); drawPill(`${fmt(cVal)}^u`, ...tipPos(cx,cy,pC[0],pC[1],22), '#c084fc');
+          }
+          ctx.fillStyle = cur.valid ? '#fbbf24' : '#f43f5e';
+          ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
+          drawPill(cur.valid ? '^0 ∈ W' : '^0 ∉ W', cx + 32, cy + 20, cur.valid ? '#fbbf24' : '#f43f5e');
+        } else if (mode === 'span') {
+          const cur = SPAN_DATA.R2.find(x => x.key === AppState.basesMod.spanKey.R2);
+          if (cur.spanDim === 2) {
+            ctx.fillStyle = 'rgba(167,139,250,0.1)'; ctx.fillRect(0,0,w,h);
+            const a = cur.vectors[0], b = cur.vectors[1];
+            ctx.strokeStyle = 'rgba(167,139,250,0.22)'; ctx.lineWidth = 1;
+            for (let k = -8; k <= 8; k++) {
+              const p1 = toPx(k*a[0]-8*b[0], k*a[1]-8*b[1]), p2 = toPx(k*a[0]+8*b[0], k*a[1]+8*b[1]);
+              ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+              const q1 = toPx(-8*a[0]+k*b[0], -8*a[1]+k*b[1]), q2 = toPx(8*a[0]+k*b[0], 8*a[1]+k*b[1]);
+              ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
+            }
+          } else {
+            const v0 = cur.vectors[0], p1 = toPx(-14*v0[0], -14*v0[1]), p2 = toPx(14*v0[0], 14*v0[1]);
+            ctx.strokeStyle = 'rgba(167,139,250,0.85)'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+          }
+          const colors = ['#38bdf8', '#34d399', '#f472b6'];
+          let acc = [0, 0];
+          cur.vectors.forEach((v, i) => {
+            const pV = toPx(v[0], v[1]);
+            drawArrow(ctx, cx, cy, pV[0], pV[1], colors[i%3], 2.7);
+            drawPill(`^v${SUBS[i]}`, ...tipPos(cx,cy,pV[0],pV[1]), colors[i%3]);
+            const a = AppState.basesMod.spanAlphas[i], next = [acc[0]+a*v[0], acc[1]+a*v[1]];
+            const pA = toPx(acc[0], acc[1]), pN = toPx(next[0], next[1]);
+            drawArrow(ctx, pA[0], pA[1], pN[0], pN[1], 'rgba(251,191,36,0.58)', 1.8, 7, true);
+            acc = next;
+          });
+          const pW = toPx(acc[0], acc[1]);
+          drawArrow(ctx, cx, cy, pW[0], pW[1], '#fbbf24', 3.1, 10);
+          drawPill(`^w (${fmt(acc[0])}, ${fmt(acc[1])})`, ...tipPos(cx,cy,pW[0],pW[1],26), '#fbbf24');
+        } else {
+          const cur = BASIS_DATA.R2.find(x => x.key === AppState.basesMod.basisKey.R2);
+          const e1 = cur.vectors[0], e2 = cur.vectors[1], v = AppState.basesMod.basisTarget2D;
+          const sol = solve2D(e1, e2, v);
+
+          if (cur.valid) {
+            ctx.lineWidth = 1;
+            for (let k = -10; k <= 10; k++) {
+              ctx.strokeStyle = 'rgba(56,189,248,0.22)';
+              const p1 = toPx(k*e1[0]-10*e2[0], k*e1[1]-10*e2[1]), p2 = toPx(k*e1[0]+10*e2[0], k*e1[1]+10*e2[1]);
+              ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+              ctx.strokeStyle = 'rgba(52,211,153,0.22)';
+              const q1 = toPx(-10*e1[0]+k*e2[0], -10*e1[1]+k*e2[1]), q2 = toPx(10*e1[0]+k*e2[0], 10*e1[1]+k*e2[1]);
+              ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
+            }
+          } else {
+            const p1 = toPx(-12*e1[0], -12*e1[1]), p2 = toPx(12*e1[0], 12*e1[1]);
+            ctx.strokeStyle = 'rgba(244,63,94,0.7)'; ctx.lineWidth = 3.5;
+            ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+          }
+
+          if (sol) {
+            const pC1 = toPx(sol[0]*e1[0], sol[0]*e1[1]), pV = toPx(v[0], v[1]);
+            drawArrow(ctx, cx, cy, pC1[0], pC1[1], 'rgba(56,189,248,0.78)', 2, 7, true);
+            drawArrow(ctx, pC1[0], pC1[1], pV[0], pV[1], 'rgba(52,211,153,0.78)', 2, 7, true);
+          }
+          const pE1 = toPx(e1[0],e1[1]), pE2 = toPx(e2[0],e2[1]), pV = toPx(v[0],v[1]);
+          drawArrow(ctx, cx, cy, pE1[0], pE1[1], '#38bdf8', 3, 10); drawPill('^e₁', ...tipPos(cx,cy,pE1[0],pE1[1]), '#38bdf8');
+          drawArrow(ctx, cx, cy, pE2[0], pE2[1], '#34d399', 3, 10); drawPill('^e₂', ...tipPos(cx,cy,pE2[0],pE2[1]), '#34d399');
+          drawArrow(ctx, cx, cy, pV[0], pV[1], '#fbbf24', 3.2, 10);
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(pV[0], pV[1], 5.5, 0, Math.PI*2); ctx.fill();
+          drawPill(`^v (${fmt(v[0])}, ${fmt(v[1])})`, ...tipPos(cx,cy,pV[0],pV[1],28), '#fbbf24');
+        }
+      } else {
+        const s3 = create3DStage(canvas, ['x','y','z'], false, z);
+        if (!s3) return;
+        const { ctx, origin, project, draw3DPlane, draw3DParallelepiped, draw3DVec } = s3;
+
+        if (mode === 'subspace') {
+          const cur = SUBSPACE_DATA.R3.find(x => x.key === AppState.basesMod.subspaceKey.R3);
+          const cVal = AppState.basesMod.subspaceScalar;
+          if (cur.key === 'zero') { ctx.fillStyle = 'rgba(167,139,250,0.25)'; ctx.beginPath(); ctx.arc(origin.x, origin.y, 18, 0, Math.PI*2); ctx.fill(); }
+          else if (cur.key === 'line') {
+            const d = cur.dir, p1 = project(-2.6*d[0],-2.6*d[1],-2.6*d[2]), p2 = project(2.6*d[0],2.6*d[1],2.6*d[2]);
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+          } else if (cur.key === 'plane') draw3DPlane(cur.p1, cur.p2, [0,0,0], 'rgba(167,139,250,0.22)', 'rgba(167,139,250,0.72)');
+          else if (cur.key === 'whole') draw3DParallelepiped([2.1,0,0],[0,2.1,0],[0,0,2.1], 'rgba(167,139,250,0.08)', 'rgba(167,139,250,0.4)');
+          else if (cur.key === 'shifted') draw3DPlane(cur.p1, cur.p2, cur.offset, 'rgba(244,63,94,0.2)', 'rgba(244,63,94,0.78)');
+
+          if (cur.key !== 'zero') {
+            const u = cur.u, v = cur.v;
+            draw3DVec(u, '#38bdf8', '^u');
+            draw3DVec(v, '#34d399', '^v');
+            draw3DVec([u[0]+v[0],u[1]+v[1],u[2]+v[2]], '#fbbf24', '^u+^v', [0,0,0], 2.6, !cur.valid);
+            draw3DVec([cVal*u[0],cVal*u[1],cVal*u[2]], '#c084fc', `${fmt(cVal)}^u`, [0,0,0], 2.2, !cur.valid);
+          }
+        } else if (mode === 'span') {
+          const cur = SPAN_DATA.R3.find(x => x.key === AppState.basesMod.spanKey.R3);
+          if (cur.spanDim === 1) {
+            const v0 = cur.vectors[0], p1 = project(-2.2*v0[0],-2.2*v0[1],-2.2*v0[2]), p2 = project(2.2*v0[0],2.2*v0[1],2.2*v0[2]);
+            ctx.strokeStyle = '#a78bfa'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.moveTo(p1.x,p1.y); ctx.lineTo(p2.x,p2.y); ctx.stroke();
+          } else if (cur.spanDim === 2) draw3DPlane(cur.vectors[0], cur.vectors[1], [0,0,0], 'rgba(167,139,250,0.22)', 'rgba(167,139,250,0.75)', 1.7);
+          else draw3DParallelepiped([2.1,0,0],[0,2.1,0],[0,0,2.1], 'rgba(52,211,153,0.08)', 'rgba(52,211,153,0.42)');
+          const colors = ['#38bdf8', '#34d399', '#f472b6'];
+          let acc = [0,0,0];
+          cur.vectors.forEach((v, i) => {
+            draw3DVec(v, colors[i%3], `^v${SUBS[i]}`);
+            const a = AppState.basesMod.spanAlphas[i], step = [a*v[0],a*v[1],a*v[2]];
+            draw3DVec(step, 'rgba(251,191,36,0.55)', '', acc, 1.7, true);
+            acc = [acc[0]+step[0], acc[1]+step[1], acc[2]+step[2]];
+          });
+          draw3DVec(acc, '#fbbf24', '^w', [0,0,0], 3.0);
+        } else {
+          const cur = BASIS_DATA.R3.find(x => x.key === AppState.basesMod.basisKey.R3);
+          const [e1,e2,e3] = cur.vectors, v = AppState.basesMod.basisTarget3D, sol = solve3D(e1,e2,e3,v);
+          if (!cur.valid) draw3DPlane(e1, e2, [0,0,0], 'rgba(244,63,94,0.18)', 'rgba(244,63,94,0.75)', 2.2);
+          if (sol) {
+            const p1 = e1.map(x=>sol[0]*x), p2 = e2.map(x=>sol[1]*x), p3 = e3.map(x=>sol[2]*x);
+            draw3DVec(p1, 'rgba(56,189,248,0.75)', '', [0,0,0], 1.9, true);
+            draw3DVec(p2, 'rgba(52,211,153,0.75)', '', p1, 1.9, true);
+            draw3DVec(p3, 'rgba(167,139,250,0.85)', '', [p1[0]+p2[0],p1[1]+p2[1],p1[2]+p2[2]], 1.9, true);
+          }
+          draw3DVec(e1, '#38bdf8', '^e₁', [0,0,0], 2.8);
+          draw3DVec(e2, '#34d399', '^e₂', [0,0,0], 2.8);
+          draw3DVec(e3, '#a78bfa', '^e₃', [0,0,0], 2.8);
+          draw3DVec(v, '#fbbf24', '^v', [0,0,0], 3.2);
+        }
+      }
+    }
+
+    function drawMatricesCanvas() {
+      const canvas = document.getElementById('canvas-matrices');
+      if (!canvas) return;
+      const dim = AppState.dimensions.matrices, m = AppState.matMod, z = AppState.zoom.matrices;
+      const bVecs = getActiveMatrixBasis(dim);
+      const { u, v, res } = computeMatrixOperation(dim);
+      const uStd = coordsToStandard(u, bVecs), vStd = coordsToStandard(v, bVecs), rStd = coordsToStandard(res, bVecs);
+
+      if (dim === 'R2') {
+        const g = make2DContext(canvas, 46, z);
+        if (!g) return;
+        const { ctx, cx, cy, toPx, drawPill } = g;
+
+        if (m.basisMode === 'custom') {
+          const [e1, e2] = bVecs; ctx.lineWidth = 1;
+          for (let k = -8; k <= 8; k++) {
+            ctx.strokeStyle = 'rgba(167,139,250,0.18)';
+            const p1 = toPx(k*e1[0]-8*e2[0], k*e1[1]-8*e2[1]), p2 = toPx(k*e1[0]+8*e2[0], k*e1[1]+8*e2[1]);
+            ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.stroke();
+            const q1 = toPx(-8*e1[0]+k*e2[0], -8*e1[1]+k*e2[1]), q2 = toPx(8*e1[0]+k*e2[0], 8*e1[1]+k*e2[1]);
+            ctx.beginPath(); ctx.moveTo(q1[0],q1[1]); ctx.lineTo(q2[0],q2[1]); ctx.stroke();
+          }
+          const pe1 = toPx(e1[0],e1[1]), pe2 = toPx(e2[0],e2[1]);
+          drawArrow(ctx, cx, cy, pe1[0], pe1[1], 'rgba(167,139,250,0.85)', 2, 7);
+          drawArrow(ctx, cx, cy, pe2[0], pe2[1], 'rgba(167,139,250,0.85)', 2, 7);
+        }
+
+        const pU = toPx(uStd[0], uStd[1]), pV = toPx(vStd[0], vStd[1]), pR = toPx(rStd[0], rStd[1]);
+        drawArrow(ctx, cx, cy, pU[0], pU[1], '#38bdf8', 2.7); drawPill('^u', ...tipPos(cx,cy,pU[0],pU[1]), '#38bdf8');
+        if (m.op !== 'scale') { drawArrow(ctx, cx, cy, pV[0], pV[1], '#34d399', 2.7); drawPill('^v', ...tipPos(cx,cy,pV[0],pV[1]), '#34d399'); }
+
+        if (m.op === 'add') {
+          drawArrow(ctx, pU[0], pU[1], pR[0], pR[1], 'rgba(52,211,153,0.65)', 1.8, 7, true);
+          drawArrow(ctx, pV[0], pV[1], pR[0], pR[1], 'rgba(56,189,248,0.45)', 1.5, 6, true);
+        } else if (m.op === 'sub') {
+          drawArrow(ctx, pU[0], pU[1], pR[0], pR[1], 'rgba(244,63,94,0.75)', 1.8, 7, true);
+          drawPill('-^v', (pU[0]+pR[0])/2 + 14, (pU[1]+pR[1])/2, '#f43f5e');
+        } else if (m.op === 'lincomb') {
+          const pA1 = toPx(m.alpha1*uStd[0], m.alpha1*uStd[1]);
+          drawArrow(ctx, cx, cy, pA1[0], pA1[1], 'rgba(56,189,248,0.65)', 2, 7, true);
+          drawArrow(ctx, pA1[0], pA1[1], pR[0], pR[1], 'rgba(52,211,153,0.75)', 2, 7, true);
+        }
+
+        drawArrow(ctx, cx, cy, pR[0], pR[1], '#fbbf24', 3.2, 10);
+        const rLbl = m.op === 'add' ? '^u + ^v' : m.op === 'sub' ? '^u - ^v' : m.op === 'scale' ? `${fmt(m.alpha)}^u` : 'α₁^u + α₂^v';
+        drawPill(rLbl, ...tipPos(cx,cy,pR[0],pR[1],24), '#fbbf24');
+      } else {
+        const s3 = create3DStage(canvas, ['x','y','z'], false, z);
+        if (!s3) return;
+        const { draw3DVec } = s3;
+        draw3DVec(uStd, '#38bdf8', '^u');
+        if (m.op !== 'scale') draw3DVec(vStd, '#34d399', '^v');
+        if (m.op === 'add') draw3DVec(vStd, 'rgba(52,211,153,0.65)', '', uStd, 1.8, true);
+        else if (m.op === 'sub') draw3DVec(vStd.map(x => -x), 'rgba(244,63,94,0.75)', '-^v', uStd, 1.8, true);
+        else if (m.op === 'lincomb') {
+          const a1u = uStd.map(x => m.alpha1*x), a2v = vStd.map(x => m.alpha2*x);
+          draw3DVec(a1u, 'rgba(56,189,248,0.65)', '', [0,0,0], 1.8, true);
+          draw3DVec(a2v, 'rgba(52,211,153,0.75)', '', a1u, 1.8, true);
+        }
+        draw3DVec(rStd, '#fbbf24', 'Result', [0,0,0], 3.2);
+      }
+    }
+
+    function drawTransformsCanvases() {
+      const cIn = document.getElementById('canvas-transform-in');
+      const cOut = document.getElementById('canvas-transform-out');
+      if (!cIn || !cOut) return;
+      const dim = AppState.dimensions.transforms, tr = AppState.trMod, z = AppState.zoom.transforms;
+
+      if (dim === 'R2') {
+        const M = lerpMat(tr.mat2, tr.t), v = tr.v2, Tv = matVec2(M, v), det = det2Mat(M);
+
+        const gIn = make2DContext(cIn, 44, z);
+        if (gIn) {
+          const { ctx, cx, cy, toPx, drawPill } = gIn;
+          const s0 = toPx(0,0), s1 = toPx(1,0), s2 = toPx(1,1), s3 = toPx(0,1);
+          ctx.fillStyle = 'rgba(56,189,248,0.16)'; ctx.strokeStyle = 'rgba(56,189,248,0.72)'; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(s0[0],s0[1]); ctx.lineTo(s1[0],s1[1]); ctx.lineTo(s2[0],s2[1]); ctx.lineTo(s3[0],s3[1]); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          drawArrow(ctx, cx, cy, s1[0], s1[1], '#38bdf8', 2.8); drawPill('^e₁', s1[0]+14, s1[1]+16, '#38bdf8');
+          drawArrow(ctx, cx, cy, s3[0], s3[1], '#34d399', 2.8); drawPill('^e₂', s3[0]-16, s3[1]-12, '#34d399');
+
+          const pV = toPx(v[0], v[1]);
+          drawArrow(ctx, cx, cy, pV[0], pV[1], '#fbbf24', 3.0, 10);
+          ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(pV[0], pV[1], 5.5, 0, Math.PI*2); ctx.fill();
+          drawPill(`^v (${fmt(v[0])}, ${fmt(v[1])})`, ...tipPos(cx,cy,pV[0],pV[1],26), '#fbbf24');
+        }
+
+        const gOut = make2DContext(cOut, 44, z);
+        if (gOut) {
+          const { ctx, cx, cy, toPx, drawPill } = gOut;
+          const e1 = [M[0][0], M[1][0]], e2 = [M[0][1], M[1][1]];
+          ctx.lineWidth = 1.1;
+          for (let k = -7; k <= 7; k++) {
+            ctx.strokeStyle = k === 0 ? 'rgba(56,189,248,0.48)' : 'rgba(56,189,248,0.22)';
+            const a1 = toPx(k*e1[0]-7*e2[0], k*e1[1]-7*e2[1]), a2 = toPx(k*e1[0]+7*e2[0], k*e1[1]+7*e2[1]);
+            ctx.beginPath(); ctx.moveTo(a1[0],a1[1]); ctx.lineTo(a2[0],a2[1]); ctx.stroke();
+            ctx.strokeStyle = k === 0 ? 'rgba(52,211,153,0.48)' : 'rgba(52,211,153,0.22)';
+            const b1 = toPx(-7*e1[0]+k*e2[0], -7*e1[1]+k*e2[1]), b2 = toPx(7*e1[0]+k*e2[0], 7*e1[1]+k*e2[1]);
+            ctx.beginPath(); ctx.moveTo(b1[0],b1[1]); ctx.lineTo(b2[0],b2[1]); ctx.stroke();
+          }
+          const p0 = toPx(0,0), p1 = toPx(e1[0],e1[1]), p2 = toPx(e1[0]+e2[0],e1[1]+e2[1]), p3 = toPx(e2[0],e2[1]);
+          ctx.fillStyle = det < -1e-4 ? 'rgba(244,63,94,0.22)' : 'rgba(52,211,153,0.22)';
+          ctx.strokeStyle = det < -1e-4 ? 'rgba(244,63,94,0.85)' : 'rgba(52,211,153,0.85)'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(p0[0],p0[1]); ctx.lineTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.closePath();
+          ctx.fill(); ctx.stroke();
+
+          drawArrow(ctx, cx, cy, p1[0], p1[1], '#38bdf8', 2.8); drawPill('T(^e₁)', ...tipPos(cx,cy,p1[0],p1[1],22), '#38bdf8');
+          drawArrow(ctx, cx, cy, p3[0], p3[1], '#34d399', 2.8); drawPill('T(^e₂)', ...tipPos(cx,cy,p3[0],p3[1],22), '#34d399');
+
+          const pTv = toPx(Tv[0], Tv[1]);
+          drawArrow(ctx, cx, cy, pTv[0], pTv[1], '#fbbf24', 3.0, 10);
+          drawPill(`T(^v) (${fmt(Tv[0])}, ${fmt(Tv[1])})`, ...tipPos(cx,cy,pTv[0],pTv[1],28), '#fbbf24');
+        }
+      } else {
+        const M = lerpMat(tr.mat3, tr.t), v = tr.v3, Tv = matVec3(M, v), det = det3Mat(M);
+        const c1 = [M[0][0],M[1][0],M[2][0]], c2 = [M[0][1],M[1][1],M[2][1]], c3 = [M[0][2],M[1][2],M[2][2]];
+
+        const sIn = create3DStage(cIn, ['x','y','z'], false, z);
+        if (sIn) {
+          sIn.draw3DParallelepiped([1,0,0],[0,1,0],[0,0,1], 'rgba(56,189,248,0.12)', 'rgba(56,189,248,0.6)');
+          sIn.draw3DVec([1,0,0], '#38bdf8', '^e₁'); sIn.draw3DVec([0,1,0], '#34d399', '^e₂');
+          sIn.draw3DVec([0,0,1], '#a78bfa', '^e₃'); sIn.draw3DVec(v, '#fbbf24', '^v', [0,0,0], 3.1);
+        }
+        const sOut = create3DStage(cOut, ['x','y','z'], false, z);
+        if (sOut) {
+          sOut.draw3DParallelepiped(c1, c2, c3, det < -1e-4 ? 'rgba(244,63,94,0.16)' : 'rgba(52,211,153,0.16)', det < -1e-4 ? 'rgba(244,63,94,0.75)' : 'rgba(52,211,153,0.75)');
+          sOut.draw3DVec(c1, '#38bdf8', 'T(^e₁)'); sOut.draw3DVec(c2, '#34d399', 'T(^e₂)');
+          sOut.draw3DVec(c3, '#a78bfa', 'T(^e₃)'); sOut.draw3DVec(Tv, '#fbbf24', 'T(^v)', [0,0,0], 3.1);
+        }
+      }
+    }
+
+    function drawSpacesCanvas() {
+      const dim = AppState.dimensions.spaces, z = AppState.zoom.spaces;
+      if (dim === 'R4' || dim === 'R5') { drawMulti3DCanvases(); return; }
+      const canvas = document.getElementById('canvas-spaces');
+      if (!canvas) return;
+      if (dim === 'R3') { create3DStage(canvas, ['x','y','z'], false, z); return; }
+
+      if (dim === 'R1') {
+        const info = setupCanvasDPI(canvas); if (!info) return;
+        const { ctx, w, h } = info;
+        const cx = w / 2, cy = h / 2, step = 48 * z;
+        const drawPill = createLabelPlacer(ctx, w, h);
+        ctx.clearRect(0, 0, w, h);
+
+        drawArrow(ctx, 36, cy, w - 36, cy, '#38bdf8', 2.4, 9);
+        drawArrow(ctx, cx, cy, 36, cy, '#38bdf8', 2.4, 9);
+        const tickStep = step < 26 ? 2 : 1;
+        const maxT = Math.floor((w / 2 - 54) / step);
+        ctx.font = '12px ui-monospace, monospace'; ctx.textAlign = 'center';
+        for (let k = -maxT; k <= maxT; k += tickStep) {
+          const x = cx + k * step;
+          ctx.strokeStyle = k === 0 ? '#fbbf24' : 'rgba(56,189,248,0.75)';
+          ctx.lineWidth = k === 0 ? 2.4 : 1.4;
+          ctx.beginPath(); ctx.moveTo(x, cy - 8); ctx.lineTo(x, cy + 8); ctx.stroke();
+          ctx.fillStyle = k === 0 ? '#fbbf24' : '#a8b9d8';
+          ctx.fillText(String(k), x, cy + 24);
+        }
+        ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI*2); ctx.fill();
+        drawPill('+ℝ', w - 34, cy - 22, '#38bdf8');
+        drawPill('-ℝ', 34, cy - 22, '#38bdf8');
+        drawPill('^0 (Origin)', cx, cy - 24, '#fbbf24');
+      } else {
+        make2DContext(canvas, 48, z);
+      }
+    }
+
+    function drawMulti3DCanvases() {
+      const grid = document.getElementById('multi-3d-spaces');
+      if (!grid || !grid.classList.contains('visible')) return;
+      grid.querySelectorAll('canvas').forEach(canvas => {
+        const axes = JSON.parse(canvas.dataset.axes || '["x₁","x₂","x₃"]');
+        create3DStage(canvas, axes, true, AppState.zoom.spaces);
+      });
+    }
+
+    function drawAllVisibleCanvases() {
+      const tab = AppState.activeTab;
+      if (tab === 'spaces') drawSpacesCanvas();
+      else if (tab === 'bases') drawBasesCanvas();
+      else if (tab === 'matrices') drawMatricesCanvas();
+      else if (tab === 'transforms') drawTransformsCanvases();
+    }
+
+    /* =========================================================
+       SECTION H: POINTER INTERACTIONS & RESIZE OBSERVER
+    ========================================================= */
+    let dragMode = null, lastPointer = { x: 0, y: 0 };
+
+    window.addEventListener('pointerdown', e => {
+      if (e.target.closest('.zoom-hud')) return;
+      if (e.target.closest('#multi-3d-spaces')) { dragMode = '3d'; lastPointer = { x: e.clientX, y: e.clientY }; return; }
+      const canvas = e.target.closest('canvas'); if (!canvas) return;
+      if (AppState.dimensions[AppState.activeTab] === 'R3') { dragMode = '3d'; lastPointer = { x: e.clientX, y: e.clientY }; return; }
+      if (canvas.id === 'canvas-bases' && AppState.dimensions.bases === 'R2' && AppState.basesMod.mode === 'basis') {
+        dragMode = 'basis2d'; updateDragged2D(e, canvas, 50 * AppState.zoom.bases);
+      } else if (canvas.id === 'canvas-transform-in' && AppState.dimensions.transforms === 'R2') {
+        dragMode = 'tr2d'; updateDragged2D(e, canvas, 44 * AppState.zoom.transforms);
+      }
+    });
+
+    function updateDragged2D(e, canvas, unitPx) {
+      const rect = canvas.getBoundingClientRect();
+      const snap = v => Math.max(-5, Math.min(5, Math.round(v * 4) / 4));
+      const mx = snap((e.clientX - rect.left - rect.width / 2) / unitPx);
+      const my = snap((rect.height / 2 - (e.clientY - rect.top)) / unitPx);
+      if (dragMode === 'basis2d') {
+        AppState.basesMod.basisTarget2D = [mx, my];
+        const rows = document.querySelectorAll('#basis-target-sliders .slider-row');
+        if (rows.length === 2) {
+          rows[0].querySelector('input').value = mx; rows[0].querySelector('.slider-val').textContent = fmt(mx);
+          rows[1].querySelector('input').value = my; rows[1].querySelector('.slider-val').textContent = fmt(my);
+        }
+        updateBasisReadout(BASIS_DATA.R2.find(x => x.key === AppState.basesMod.basisKey.R2), 'R2');
+        drawBasesCanvas();
+      } else if (dragMode === 'tr2d') {
+        AppState.trMod.v2 = [mx, my];
+        const inputs = document.querySelectorAll('#tr-vec-inputs input');
+        if (inputs.length === 2) { inputs[0].value = mx; inputs[1].value = my; }
+        updateTransformsOutputAndDraw();
+      }
+    }
+
+    window.addEventListener('pointermove', e => {
+      if (!dragMode) return;
+      if (dragMode === '3d') {
+        const dx = e.clientX - lastPointer.x, dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        AppState.camera3D.theta -= dx * 0.008;
+        AppState.camera3D.phi = Math.max(-Math.PI/2 + 0.1, Math.min(Math.PI/2 - 0.1, AppState.camera3D.phi + dy * 0.008));
+        drawAllVisibleCanvases();
+      } else if (dragMode === 'basis2d') updateDragged2D(e, document.getElementById('canvas-bases'), 50 * AppState.zoom.bases);
+      else if (dragMode === 'tr2d') updateDragged2D(e, document.getElementById('canvas-transform-in'), 44 * AppState.zoom.transforms);
+    });
+
+    window.addEventListener('pointerup', () => { dragMode = null; });
+    window.addEventListener('pointercancel', () => { dragMode = null; });
+    window.addEventListener('resize', drawAllVisibleCanvases);
+
+    // ResizeObserver guarantees canvases (including R4/R5 slices) redraw whenever dimensions settle
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(() => requestAnimationFrame(drawAllVisibleCanvases));
+      document.querySelectorAll('.canvas-wrap').forEach(el => ro.observe(el));
+    }
+
+    /* =========================================================
+       SECTION I: KATEX RENDER & INITIALIZATION
+    ========================================================= */
+    function renderMath(el = document.body) {
+      if (typeof renderMathInElement === 'function' && el) {
+        renderMathInElement(el, {
+          delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }],
           throwOnError: false
         });
       }
     }
+
+    window.addEventListener('load', () => {
+      syncBasesUI();
+      syncMatricesUI();
+      syncTransformsUI();
+      renderMath();
+      drawAllVisibleCanvases();
+    });
   </script>
 </body>
 </html>
